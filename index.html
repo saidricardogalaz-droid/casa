@@ -583,6 +583,40 @@ input,select,textarea{border-radius:18px}
 .toast{border-radius:999px;font-weight:700;padding:11px 18px;box-shadow:var(--sh2);animation:toastin .55s var(--spring)}
 @keyframes toastin{from{opacity:0;transform:translate(-50%,-26px) scale(.8)}}
 
+/* Etiqueta asociada a tu producto */
+.olink{display:grid;gap:4px;padding:14px 16px;border-radius:22px;background:var(--p3);margin-top:-2px}
+.olrow{display:grid;gap:1px;min-width:0}
+.olrow span{font-size:12.5px;font-weight:800;color:var(--soft)}
+.olrow b{font-weight:800;color:var(--ink);overflow-wrap:anywhere}
+.olrow b.none{color:var(--soft);font-weight:700}
+.olarrow{width:22px;height:22px;color:var(--k3);margin:-2px 0}
+.olarrow svg{width:18px;height:18px}
+.olfoot{display:flex;align-items:flex-end;gap:8px;margin-top:6px}
+.olshop{flex:1;display:flex!important;align-items:center;gap:8px!important;min-width:0}
+.olshop select{min-height:44px;background-color:var(--surface);font-weight:700;color:var(--ink)}
+.olfoot .btn{min-height:44px;flex:none;background:var(--surface)}
+.olink .hint{margin-top:2px}
+.olink .addlink{min-height:36px}
+.panel .find.pfind{display:flex!important;flex-direction:row;align-items:center;gap:8px;margin:0;background:var(--field);box-shadow:none}
+.panel .find.pfind:focus-within{box-shadow:0 0 0 2px var(--accent)}
+.panel .pfind input{flex:1;background:transparent!important;border:0!important;box-shadow:none!important;min-height:46px;padding:0!important}
+.picklist{border:0;display:grid;gap:0;max-height:none}
+.picklist>li{border-top:1px solid var(--line)}
+.pkrow{width:100%;display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 8px;text-align:left;border-radius:18px;transition:background-color .15s,transform .4s var(--spring)}
+.pkrow:active{background:var(--field);transform:scale(.98)}
+.pkrow span{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
+.pkrow small{display:block;font-weight:600;color:var(--soft);font-size:13px}
+.pkrow.on{background:var(--tint);color:var(--accent)}
+.pkrow svg{width:16px;height:16px}
+.pkrow.new i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;font-style:normal;font-weight:900;font-size:20px}
+.pkempty{padding:20px 8px;color:var(--soft);text-align:center}
+.alshop{font-size:14px;font-weight:800;padding:4px 4px 0}
+.alrow{align-items:center}
+.altx{flex:1;min-width:0;display:grid;gap:1px;padding:6px 0}
+.altx small{color:var(--soft);font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.altx strong{font-weight:800!important}
+#aliaslist{gap:8px}
+
 /* Papel picado al terminar la compra */
 .confetti{position:fixed;left:50%;bottom:20%;width:0;height:0;z-index:70;pointer-events:none}
 .confetti i{position:absolute;left:-5px;top:-7px;width:10px;height:14px;border-radius:3px}
@@ -834,6 +868,11 @@ input,select,textarea{border-radius:18px}
       <p class="hint" id="storehint"></p>
       <button type="button" class="btn soft wide" id="addstore">Nuevo súper</button>
     </div>
+    <div class="secwrap" id="aliassec">
+      <div class="setlbl">Nombres de las etiquetas</div>
+      <p class="hint" id="aliashint"></p>
+      <div class="secwrap" id="aliaslist"></div>
+    </div>
   </div>
 </div>
 
@@ -867,6 +906,17 @@ input,select,textarea{border-radius:18px}
       <div class="secwrap" id="olabw" hidden><p class="hint" id="olabh"></p><div class="ochips" id="olabs"></div></div>
       <label>Nombre<input id="oname" type="text" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" placeholder="¿Qué producto es?"></label>
       <div class="ochips" id="onames"></div>
+      <div class="olink" id="olinkw" hidden>
+        <div class="olrow"><span>Etiqueta</span><b id="ollab"></b></div>
+        <div class="olarrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>
+        <div class="olrow"><span>Tu producto</span><b id="olto"></b></div>
+        <div class="olfoot">
+          <label class="olshop">En<select id="olshop" aria-label="Súper de esta etiqueta"></select></label>
+          <button type="button" class="btn soft" id="olpick">Asociar</button>
+        </div>
+        <p class="hint" id="olhint"></p>
+        <button type="button" class="addlink" id="olnone" hidden>Quitar la asociación</button>
+      </div>
       <div class="seg" id="osocio" role="group" aria-label="Qué precio usar" hidden><button type="button" data-s="1" aria-pressed="true">Precio socio</button><button type="button" data-s="0" aria-pressed="false">Sin ser socio</button></div>
       <div class="two">
         <label id="opricel">Precio c/u<input id="oprice" type="text" inputmode="decimal" placeholder="Sin precio" autocomplete="off" enterkeyhint="done"></label>
@@ -898,6 +948,19 @@ input,select,textarea{border-radius:18px}
       <button type="button" class="btn primary" id="ocrretry" hidden>Probar de nuevo</button>
       <button type="button" class="btn primary" id="ocrsave" hidden>Guardar</button>
     </div>
+  </div>
+</div>
+
+<!-- Elegir uno de tus productos -->
+<div class="sheet" id="pick" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="pkh">
+    <div class="ph"><h2 id="pkh">Elige tu producto</h2><button type="button" class="icb" id="pkclose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <p id="pkx"></p>
+    <label class="find pfind">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+      <input id="pickq" type="text" placeholder="Buscar o escribir un nombre" aria-label="Buscar tu producto" enterkeyhint="search" autocomplete="off" autocapitalize="sentences">
+    </label>
+    <ul class="catlist picklist" id="picklist"></ul>
   </div>
 </div>
 
@@ -958,6 +1021,11 @@ const openDays=new Set();
 let _book=null;
 const saveStores=()=>store(STKEY,STORES);
 /* Precios anotados en cada súper (clave nueva): se guardan apenas los pones, sin esperar a terminar la compra. */
+/* Nombres de etiquetas asociados a tus productos, por súper (clave nueva): {súper: {clave: {l: etiqueta, to: tu producto, at}}}.
+   El súper "" vale para cualquier súper. */
+const ALKEY="lista-casa-alias-v1";
+let ALIAS=load(ALKEY,{}); if(!ALIAS||typeof ALIAS!=="object"||Array.isArray(ALIAS)) ALIAS={};
+const saveAlias=()=>store(ALKEY,ALIAS);
 const PKEY="lista-casa-prices-v1";
 let NOTED=load(PKEY,{}); if(!NOTED||typeof NOTED!=="object"||Array.isArray(NOTED)) NOTED={};
 const saveNoted=()=>{ _book=null; store(PKEY,NOTED); };
@@ -1083,7 +1151,7 @@ function showSheet(id){
   syncHist();
 }
 function hideSheet(id){ const k=stack.indexOf(id); if(k>-1) stack.splice(k,1); $(id).hidden=true; syncHist(); }
-const CLOSERS={sheet:()=>closeEdit(),settings:()=>hideSheet("settings"),bk:()=>hideSheet("bk"),dlg:()=>closeDlg(false),viewsheet:()=>hideSheet("viewsheet"),homesheet:()=>hideSheet("homesheet"),ocrsheet:()=>closeOcr()};
+const CLOSERS={sheet:()=>closeEdit(),settings:()=>hideSheet("settings"),bk:()=>hideSheet("bk"),dlg:()=>closeDlg(false),viewsheet:()=>hideSheet("viewsheet"),homesheet:()=>hideSheet("homesheet"),ocrsheet:()=>closeOcr(),pick:()=>closePick()};
 window.addEventListener("popstate",()=>{
   if(ignorePop>0){ ignorePop--; return; }
   if(!stack.length) return;
@@ -1093,7 +1161,7 @@ window.addEventListener("popstate",()=>{
 
 /* ---------- Preguntas y confirmaciones ---------- */
 let dlgCb=null;
-const DANGER=["Borrar","Quitar","Vaciar"];
+const DANGER=["Borrar","Quitar","Vaciar","Borrar clave"];
 function ask(title,text,ok,cb,input){
   $("dt").textContent=title; $("dx").textContent=text||""; $("dx").hidden=!text;
   $("dyes").textContent=ok||"Aceptar";
@@ -1124,7 +1192,7 @@ let downloadsApi=null;
 const inClaude=!!(window.claude&&typeof window.claude.use==="function");
 if(inClaude){ window.claude.use("downloads").then(d=>{ downloadsApi=d; if(bkMode==="save") $("bkalt").hidden=!d; }).catch(()=>{}); }
 const stamp=()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
-function backupText(){ return JSON.stringify({app:"lista-casa",version:1,fecha:new Date().toISOString(),inv,cats:CATS,subs:SUBS,stores:STORES,prices:NOTED,cart,log,hist,prefs}); }
+function backupText(){ return JSON.stringify({app:"lista-casa",version:1,fecha:new Date().toISOString(),inv,cats:CATS,subs:SUBS,stores:STORES,prices:NOTED,alias:ALIAS,cart,log,hist,prefs}); }
 function bkInfo(){ $("bkinfo").textContent=prefs.lastBackup?"Último respaldo: "+new Date(prefs.lastBackup).toLocaleDateString("es",{day:"numeric",month:"long",year:"numeric"}):"Todavía no has hecho un respaldo."; }
 let bkMode="";
 function openBk(mode){
@@ -1182,6 +1250,7 @@ $("bkyes").onclick=async()=>{
     inv=d.inv; CATS=Array.isArray(d.cats)?d.cats:CATS; SUBS=d.subs&&typeof d.subs==="object"&&!Array.isArray(d.subs)?d.subs:{}; STORES=Array.isArray(d.stores)?d.stores:[]; cart=Array.isArray(d.cart)?d.cart:[];
     log=Array.isArray(d.log)?d.log:[]; hist=d.hist&&typeof d.hist==="object"?d.hist:{};
     NOTED=d.prices&&typeof d.prices==="object"&&!Array.isArray(d.prices)?d.prices:{};   /* los respaldos antiguos no traen precios anotados */
+    ALIAS=d.alias&&typeof d.alias==="object"&&!Array.isArray(d.alias)?d.alias:{}; saveAlias();
     if(d.prefs&&typeof d.prefs==="object"){ const keepTheme=prefs.theme; prefs=Object.assign(prefs,d.prefs); prefs.theme=d.prefs.theme||keepTheme; }
     if(!["casa","compra","gastos"].includes(prefs.tab)) prefs.tab="casa";
     if(!["manual","name","qasc"].includes(prefs.sort)) prefs.sort="manual";
@@ -1267,6 +1336,7 @@ function renameStore(oldN,newN){
   STORES=allStores().map(s=>s===oldN?newN:s);
   log.forEach(l=>{ if(l.store===oldN) l.store=newN; });
   Object.values(NOTED).forEach(m=>{ if(m&&m[oldN]){ m[newN]=m[oldN]; delete m[oldN]; } });
+  if(ALIAS[oldN]){ ALIAS[newN]=Object.assign(ALIAS[newN]||{},ALIAS[oldN]); delete ALIAS[oldN]; saveAlias(); renderAliases(); }
   if(prefs.store===oldN) prefs.store=newN;
   saveStores(); saveLog(); saveNoted(); savePrefs(); renderStoreList(); render();
 }
@@ -1285,7 +1355,7 @@ function renameCat(oldN,newN){
   saveCats(); saveInv(); saveCart(); saveLog(); saveHist();
   fillCats(); renderCatList(); render();
 }
-$("gear").addEventListener("click",()=>{ renderCatList(); renderStoreList(); bkInfo(); clInfo(); applyTheme(); showSheet("settings"); });
+$("gear").addEventListener("click",()=>{ renderCatList(); renderStoreList(); renderAliases(); bkInfo(); clInfo(); applyTheme(); showSheet("settings"); });
 $("setclose").onclick=()=>hideSheet("settings");
 /* Claves de Claude y de Gemini: se guardan solo en este celular. No van en el respaldo. */
 function clInfo(){
@@ -1308,14 +1378,17 @@ $("clsave").onclick=()=>{
   if(!/^sk-ant-/.test(v)){ toast("Esa no parece una clave de Claude"); return; }
   clKey=v; store(CLKEY,v); if(!gmKey){ prefs.ai="claude"; savePrefs(); } clInfo(); toast("Clave guardada");
 };
-$("cldel").onclick=()=>{ clKey=""; try{ localStorage.removeItem(CLKEY); }catch(_){} clInfo(); toast("Clave borrada"); };
+/* Antes de borrar una clave, se pregunta: pegarla de nuevo cuesta trabajo */
+$("cldel").onclick=()=>ask("¿Borrar la clave de Claude?","Las fotos de etiquetas las leerá el lector de siempre, hasta que pegues una clave otra vez.","Borrar clave",okd=>{
+  if(!okd) return; clKey=""; try{ localStorage.removeItem(CLKEY); }catch(_){} clInfo(); toast("Clave borrada"); });
 $("gmsave").onclick=()=>{
   const v=keyIn("gmkey");
   if(!v){ $("gmkey").focus(); toast("Pega la clave primero"); return; }
   if(v.length<20||/^sk-ant-/.test(v)){ toast("Esa no parece una clave de Gemini"); return; }
   gmKey=v; store(GMKEY,v); if(!clKey){ prefs.ai="gemini"; savePrefs(); } clInfo(); toast("Clave guardada");
 };
-$("gmdel").onclick=()=>{ gmKey=""; try{ localStorage.removeItem(GMKEY); }catch(_){} clInfo(); toast("Clave borrada"); };
+$("gmdel").onclick=()=>ask("¿Borrar la clave de Gemini?","Las fotos de etiquetas las leerá "+(clKey?"Claude":"el lector de siempre")+", hasta que pegues una clave otra vez.","Borrar clave",okd=>{
+  if(!okd) return; gmKey=""; try{ localStorage.removeItem(GMKEY); }catch(_){} clInfo(); toast("Clave borrada"); });
 [...$("aiseg").children].forEach(b=>b.addEventListener("click",()=>{ prefs.ai=b.dataset.ai; savePrefs(); clInfo(); }));
 $("settings").addEventListener("click",e=>{
   const est=e.target.closest("[data-est]");
@@ -1324,8 +1397,9 @@ $("settings").addEventListener("click",e=>{
       if(allStores().some(s=>s!==old&&s.toLowerCase()===n.toLowerCase())){ ask("Ese nombre ya existe","Elige otro nombre para el súper.","Entendido",()=>{}); return; }
       renameStore(old,n); },{type:"text",value:old}); return; }
   const rst=e.target.closest("[data-rst]");
-  if(rst){ const s=rst.dataset.rst, n=Object.values(book()).filter(m=>m[s]).length;
-    ask(`¿Quitar "${s}"?`, n?`Se borran sus ${n===1?"1 precio guardado":n+" precios guardados"}. Tus gastos se quedan.`:"Todavía no tiene precios guardados.","Quitar",okd=>{ if(!okd) return;
+  if(rst){ const s=rst.dataset.rst, n=Object.values(book()).filter(m=>m[s]).length, na=Object.keys(ALIAS[s]||{}).length;
+    ask(`¿Quitar "${s}"?`, (n?`Se borran sus ${n===1?"1 precio guardado":n+" precios guardados"}. Tus gastos se quedan.`:"Todavía no tiene precios guardados.")+(na?` También ${na===1?"su nombre de etiqueta asociado":"sus "+na+" nombres de etiquetas asociados"}.`:""),"Quitar",okd=>{ if(!okd) return;
+      if(ALIAS[s]){ delete ALIAS[s]; saveAlias(); renderAliases(); }
       STORES=allStores().filter(x=>x!==s); log.forEach(l=>{ if(l.store===s) delete l.store; });
       Object.values(NOTED).forEach(m=>{ if(m) delete m[s]; });
       if(prefs.store===s) prefs.store="";
@@ -2636,6 +2710,7 @@ function ocrShow(r,W,H){
   /* Nombre: lo que escribiste antes de la foto, si no el de la etiqueta completo; los otros quedan a un toque. */
   ocrNames=[]; [[typed,"Lo que escribiste"],[label,"De la etiqueta"],[known,"De tu lista"]].forEach(([v,from])=>{ if(v&&!ocrNames.some(c=>norm(c.v)===norm(v))) ocrNames.push({v,from}); });
   $("oname").value=ocrNames.length?ocrNames[0].v:""; $("oname").classList.remove("need");
+  olSetup(label);
   ocrPrices=r.prices.slice(0,4).map(v=>({p:v,reg:(r.regs||[]).includes(v)}));
   $("oprice").value=N?plain(N):""; $("oqty").value=$("cqty").value.trim();
   ocrUnit=UNIT[r.unit]?r.unit:"";
@@ -2655,6 +2730,7 @@ function ocrShow(r,W,H){
 /* Etiquetas como las del Alvi: se puede elegir entre precio socio y sin ser socio (queda recordado),
    y si la foto tiene varias etiquetas, se guardan una por una. */
 let ocrA=null, ocrLi=0, ocrDone=new Set();
+let ocrLabel="", ocrLink="", ocrLinkHad=false;
 const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const socioOn=()=>prefs.socio!==false;
 function ocrShowAlvi(A){
@@ -2667,6 +2743,7 @@ function ocrFill(first){
   ocrKnown=known;
   ocrNames=[]; [[typed,"Lo que escribiste"],[l.name,"De la etiqueta"],[known,"De tu lista"]].forEach(([v,from])=>{ if(v&&!ocrNames.some(c=>norm(c.v)===norm(v))) ocrNames.push({v,from}); });
   $("oname").value=ocrNames.length?ocrNames[0].v:""; $("oname").classList.remove("need");
+  olSetup(l.name||"");
   if(first) $("oqty").value=$("cqty").value.trim(); else $("oqty").value="";
   /* varias etiquetas en la foto */
   const many=A.labels.length>1;
@@ -2778,6 +2855,7 @@ function ocrSave(){
   const sub=!subOn()||$("osub").value==="__new"?"":$("osub").value;
   const L=ocrA&&ocrA.labels[ocrLi], u=L&&L.offer&&L.until, until=u?`${u.y}-${String(u.m).padStart(2,"0")}-${String(u.d).padStart(2,"0")}`:"";
   const noted=price>0&&!!shop&&notePrice(name,shop,price,unit,T,until);
+  if(ocrLabel&&ocrLink&&norm(ocrLink)===norm(name)) setAlias($("olshop").value,ocrLabel,ocrLink);
   addCart({name,cat:$("ocat").value,price,qty:q,unit,sub,...(T.length?{tiers:T}:{}),...(until?{until}:{})});
   /* si la foto tenía otra etiqueta sin guardar, se muestra esa */
   if(ocrA){ ocrDone.add(ocrLi); const nx=ocrA.labels.findIndex((_,i)=>!ocrDone.has(i));
@@ -2788,6 +2866,131 @@ function ocrSave(){
   toast(noted?"Guardado. Precio anotado en "+shop:"Guardado en la compra");
 }
 $("ocrsave").onclick=ocrSave;
+
+/* ---------- Nombres de etiquetas: "Leche alta proteína Protein Soprole" en el Líder es tu "Leche" ---------- */
+/* Palabras de la etiqueta sin tildes ni signos; dos lecturas de la misma etiqueta pueden variar en una letra. */
+const alWords=s=>fold(s).split(/[^a-z0-9]+/).filter(w=>w.length>1);
+const alKey=s=>alWords(s).join(" ");
+function alNear(a,b){
+  if(a===b) return true; if(Math.min(a.length,b.length)<4||Math.abs(a.length-b.length)>1) return false;
+  let i=0; while(i<a.length&&a[i]===b[i]) i++;
+  const A=a.slice(i+1), B=b.slice(i+1);
+  return A===B||a.slice(i)===B||A===b.slice(i);   /* una letra cambiada, de más o de menos */
+}
+function alScore(x,y){
+  const A=alWords(x), B=alWords(y); if(!A.length||!B.length) return 0;
+  const used=new Set(); let m=0;
+  A.forEach(w=>{ const j=B.findIndex((v,k)=>!used.has(k)&&alNear(w,v)); if(j>-1){ used.add(j); m++; } });
+  return 2*m/(A.length+B.length);
+}
+/* Busca la etiqueta en ese súper y, si no está, en "cualquier súper". */
+function findAlias(shop,label){
+  const k=alKey(label); if(!k) return null;
+  for(const sh of shop?[shop,""]:[""]){ const m=ALIAS[sh]; if(!m) continue;
+    if(m[k]) return Object.assign({shop:sh,key:k},m[k]);
+    let best=null, bs=0; Object.entries(m).forEach(([kk,a])=>{ const sc=alScore(label,a.l); if(sc>bs){ bs=sc; best=Object.assign({shop:sh,key:kk},a); } });
+    if(best&&bs>=0.75) return best; }
+  return null;
+}
+function setAlias(shop,label,to){
+  const k=alKey(label); if(!k||!to) return;
+  const old=findAlias(shop,label);
+  if(old&&old.shop===shop&&old.key!==k){   /* la misma etiqueta leída un poco distinto: se guarda la primera lectura */
+    if(norm(old.to)===norm(to)){ ALIAS[shop][old.key].at=Date.now(); saveAlias(); return; }
+    delete ALIAS[shop][old.key]; }
+  (ALIAS[shop]=ALIAS[shop]||{})[k]={l:label.trim(),to:to.trim(),at:Date.now()}; saveAlias();
+}
+function delAlias(shop,key){ if(ALIAS[shop]){ delete ALIAS[shop][key]; if(!Object.keys(ALIAS[shop]).length) delete ALIAS[shop]; saveAlias(); } }
+const shopTxt=s=>s||"cualquier súper";
+
+/* En la revisión de la foto */
+function olShops(){
+  const el=$("olshop"), list=allStores(); let v=curStore()||prefs.store||"";
+  if(v&&!list.includes(v)) v="";
+  el.innerHTML=`<option value="">Cualquier súper</option>`+list.map(x=>`<option>${esc(x)}</option>`).join("")+`<option value="__new">+ Nuevo súper</option>`;
+  el.value=v;
+}
+function olSetup(label){
+  ocrLabel=(label||"").trim(); ocrLink=""; ocrLinkHad=false;
+  $("olinkw").hidden=!ocrLabel; if(!ocrLabel) return;
+  olShops(); olFind();
+}
+function olFind(){
+  const a=findAlias($("olshop").value,ocrLabel);
+  ocrLink=a?a.to:""; ocrLinkHad=!!a;
+  if(a){ ocrNames=ocrNames.filter(c=>norm(c.v)!==norm(a.to)); ocrNames.unshift({v:a.to,from:"Asociado"});
+    $("oname").value=a.to; $("oname").classList.remove("need"); oKnown(); oChips(); oStore(); }
+  olRender();
+}
+function olRender(){
+  const sh=$("olshop").value, a=ocrLinkHad&&findAlias(sh,ocrLabel);
+  $("ollab").textContent=ocrLabel;
+  $("olto").textContent=ocrLink||"Sin asociar"; $("olto").classList.toggle("none",!ocrLink);
+  $("olpick").textContent=ocrLink?"Cambiar":"Asociar";
+  $("olnone").hidden=!ocrLink;
+  const off=ocrLink&&norm($("oname").value)!==norm(ocrLink);
+  $("olhint").textContent=off?`Cambiaste el nombre de arriba, así que esta vez no se usará ${ocrLink}. Toca un nombre para volver.`
+    :a&&a.to===ocrLink?`La reconocí: en ${a.shop?a.shop:"cualquier súper"} esta etiqueta es tu ${a.to}.`
+    :ocrLink?`Al guardar, recordaré esta etiqueta en ${shopTxt(sh)}.`
+    :"Elige uno de tus productos y la próxima foto de esta etiqueta lo pondrá sola.";
+}
+$("oname").addEventListener("input",()=>{ if(ocrLabel) olRender(); });
+$("onames").addEventListener("click",()=>{ if(ocrLabel) setTimeout(olRender,0); });
+$("olshop").addEventListener("change",()=>{
+  const v=$("olshop").value;
+  /* si en el otro súper no la conoce, el producto elegido queda para recordarlo allá al guardar */
+  const go=()=>{ const keep=ocrLink; olFind(); if(keep&&!ocrLink){ ocrLink=keep; ocrLinkHad=false; olRender(); } };
+  if(v!=="__new"){ prefs.store=v; savePrefs(); fillStores(); go(); return; }
+  newStore(name=>{ if(name){ prefs.store=name; savePrefs(); fillStores(); } olShops(); go(); });
+});
+$("olpick").onclick=()=>openPick(`Etiqueta: ${ocrLabel}`,ocrLink||$("oname").value,name=>{
+  ocrLink=name; ocrLinkHad=false; $("oname").value=name; $("oname").classList.remove("need");
+  if(!ocrNames.some(c=>norm(c.v)===norm(name))) ocrNames.push({v:name,from:"Elegido"});
+  oKnown(); oChips(); oStore(); olRender(); popEl($("olto")); });
+$("olnone").onclick=()=>{
+  const back=()=>{ ocrLink=""; ocrLinkHad=false; $("oname").value=ocrLabel; oKnown(); oChips(); oStore(); olRender(); };
+  if(!ocrLinkHad) return back();
+  const a=findAlias($("olshop").value,ocrLabel);
+  ask("¿Quitar la asociación?",`La etiqueta "${ocrLabel}" ya no se cambiará por ${ocrLink}${a?" en "+shopTxt(a.shop):""}.`,"Quitar",okd=>{ if(!okd) return; if(a) delAlias(a.shop,a.key); back(); toast("Asociación quitada"); });
+};
+
+/* Lista para elegir uno de tus productos, con buscador; también sirve escribir uno nuevo. */
+let pickCb=null;
+function openPick(text,cur,cb){
+  pickCb=cb; $("pkx").textContent=text||""; $("pkx").hidden=!text; $("pickq").value=""; renderPick(cur); showSheet("pick");
+}
+function closePick(){ pickCb=null; hideSheet("pick"); }
+function renderPick(cur){
+  const q=$("pickq").value.trim(), fq=plainTxt(q), c=norm(cur||"");
+  const L=knownNames().sort((a,b)=>a.localeCompare(b,"es")).filter(n=>!fq||plainTxt(n).includes(fq));
+  const exact=L.some(n=>norm(n)===norm(q));
+  $("picklist").innerHTML=(q&&!exact?`<li><button type="button" class="pkrow new" data-pk="${esc(q)}"><i>+</i><span>Usar “${esc(q)}”</span></button></li>`:"")
+    +L.map(n=>{ const it=inv.find(x=>norm(x.name)===norm(n)), h=hist[norm(n)], cat=(it&&it.cat)||(h&&h.cat)||"";
+      return `<li><button type="button" class="pkrow ${norm(n)===c?"on":""}" data-pk="${esc(n)}">${cat?catBadge(cat):""}<span>${esc(n)}${cat?`<small>${esc(cat)}</small>`:""}</span>${norm(n)===c?ICON.check:""}</button></li>`; }).join("")
+    ||(q?"":`<li class="pkempty">Todavía no tienes productos. Escribe un nombre arriba.</li>`);
+}
+$("pickq").addEventListener("input",()=>renderPick(""));
+$("pickq").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); const b=$("picklist").querySelector("[data-pk]"); if(b) b.click(); } });
+$("picklist").addEventListener("click",e=>{ const b=e.target.closest("[data-pk]"); if(!b) return; const cb=pickCb, v=b.dataset.pk; closePick(); if(cb) cb(v); });
+$("pkclose").onclick=closePick;
+
+/* En Ajustes: ver, cambiar y borrar los nombres asociados */
+function renderAliases(){
+  const shops=Object.keys(ALIAS).filter(sh=>ALIAS[sh]&&Object.keys(ALIAS[sh]).length).sort((a,b)=>(a===""?1:b===""?-1:a.localeCompare(b,"es")));
+  $("aliashint").textContent=shops.length?"Cada etiqueta queda unida a tu producto en ese súper.":"Al revisar la foto de una etiqueta, toca Asociar y elige tu producto. Aquí verás esas uniones por súper.";
+  $("aliaslist").innerHTML=shops.map(sh=>`<div class="alshop">${esc(sh||"Cualquier súper")}</div><ul class="catlist">`
+    +Object.entries(ALIAS[sh]).sort((a,b)=>a[1].l.localeCompare(b[1].l,"es")).map(([k,a])=>`<li><div class="crow alrow">
+      <div class="altx"><small>${esc(a.l)}</small><strong>${esc(a.to)}</strong></div>
+      <button class="del pen" type="button" data-ale="${esc(k)}" data-sh="${esc(sh)}" aria-label="Cambiar el producto de ${esc(a.l)}">${ICON.pen}</button>
+      <button class="del" type="button" data-ald="${esc(k)}" data-sh="${esc(sh)}" aria-label="Borrar la asociación de ${esc(a.l)}">${ICON.x}</button></div></li>`).join("")+`</ul>`).join("");
+}
+$("aliaslist").addEventListener("click",e=>{
+  const ed=e.target.closest("[data-ale]"), dl=e.target.closest("[data-ald]");
+  if(ed){ const sh=ed.dataset.sh, a=(ALIAS[sh]||{})[ed.dataset.ale]; if(!a) return;
+    openPick(`Etiqueta: ${a.l}`,a.to,name=>{ a.to=name; a.at=Date.now(); saveAlias(); renderAliases(); toast("Asociación cambiada"); }); return; }
+  if(dl){ const sh=dl.dataset.sh, k=dl.dataset.ald, a=(ALIAS[sh]||{})[k]; if(!a) return;
+    ask("¿Borrar la asociación?",`La etiqueta "${a.l}" ya no se cambiará por ${a.to} en ${shopTxt(sh)}.`,"Borrar",okd=>{ if(!okd) return; delAlias(sh,k); renderAliases(); toast("Asociación borrada"); }); }
+});
 $("oagain").onclick=()=>openPicker(false);
 $("ogal").onclick=()=>openPicker(true);
 /* Cámara o galería. Si la cámara no se abre (por ejemplo, Chrome sin permiso) o vuelves sin foto, se ofrece una foto guardada. */
