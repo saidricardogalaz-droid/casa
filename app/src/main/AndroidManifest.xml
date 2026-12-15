@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Mi casa: buscar ampolletas Tuya en el mismo wifi -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- La cámara de Jueves: ver en vivo, fotos y videos. Solo cuando la abres tú. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <!-- «Mira mi pantalla»: Android pide permiso cada vez y muestra un aviso mientras Jueves mira. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <!-- Permite abrir otras apps mientras Jueves está en segundo plano. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Alarmas y temporizadores en la app de reloj. -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+    <!-- Ubicación aproximada para el clima, y precisa para el mapa 3D de tiendas y la flecha que te guía. -->
+    <!-- Bluetooth: para las ampolletas Tuya que no tienen wifi -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Solo para los recordatorios por lugar con la app cerrada. Lo das tú en Ajustes, si quieres. -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Contactos, solo para encontrar el número cuando le pides mandar un WhatsApp. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- Guardar PDF, Word e imágenes en teléfonos con Android 8 y 9. -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+    <!-- Ver fotos, videos y audios: para borrar la última foto y para Limpiar celular. -->
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <!-- Limpiar celular: ver documentos y descargas para que elijas qué borrar. Lo das tú en Ajustes
+         («Acceso a todos los archivos») y Jueves nunca borra sin preguntarte. -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+    <!-- Abrir el aviso de Android para desinstalar una app (siempre lo confirmas tú). -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+
+    <!-- Desde Android 11 hay que declarar a qué otras apps se les va a hablar. -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.media.browse.MediaBrowserService" />
+        </intent>
+        <intent>
+            <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SET_ALARM" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SET_TIMER" />
+        </intent>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.tts.engine.INSTALL_TTS_DATA" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="geo" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="google.navigation" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:requestLegacyExternalStorage="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:theme="@style/Theme.Jueves">
+
+        <activity
+            android:name=".HonorActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" />
+
+        <!-- Dibuja una orden con el dedo, sin escribir ni hablar. -->
+        <activity
+            android:name=".DrawActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" />
+
+        <activity
+            android:name=".LookActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" />
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:windowSoftInputMode="stateHidden|adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Atajos al mantener apretado el ícono: Hablar, Escribir, Temporizador, Notas y lista. -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity>
+
+        <!-- Tiendas cerca de ti en 3D, la flecha que guía y dónde dejaste el auto. -->
+        <activity
+            android:name=".PlacesActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.Jueves" />
+
+        <activity
+            android:name=".ToolActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.Jueves" />
+
+        <activity
+            android:name=".HomeActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateHidden|adjustResize"
+            android:theme="@style/Theme.Jueves" />
+
+        <!-- La Gaceta de Jueves: las noticias del día con aspecto de diario impreso. -->
+        <activity
+            android:name=".NewsActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- Mini apps (HTML, CSS y JavaScript dentro de la app, sin internet). -->
+        <activity
+            android:name=".MiniActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- Limpiar celular: lo que más pesa, para borrar o desinstalar preguntando antes. -->
+        <activity
+            android:name=".CleanerActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- Leer en voz alta y Traductor. También aparecen al elegir texto en otra app. -->
+        <activity
+            android:name=".ReaderActivity"
+            android:exported="true"
+            android:label="Leer con Jueves"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateHidden|adjustResize"
+            android:theme="@style/Theme.Jueves">
+            <intent-filter android:label="Leer con Jueves">
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter android:label="Leer con Jueves">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <activity-alias
+            android:name=".TranslateText"
+            android:exported="true"
+            android:label="Traducir con Jueves"
+            android:targetActivity=".ReaderActivity">
+            <intent-filter android:label="Traducir con Jueves">
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity-alias>
+
+        <service
+            android:name=".ScreenWatch"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+
+        <service
+            android:name=".AssistantService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
+        <!-- Las "manos" de Jueves en otras apps. Solo funciona si lo activas en Ajustes > Accesibilidad. -->
+        <service
+            android:name=".JuevesAccessibility"
+            android:exported="true"
+            android:label="Jueves: manejar apps"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_config" />
+        </service>
+
+        <!-- "Silenciar Jueves" en los accesos rápidos (bajando la barra de arriba), encima de cualquier app. -->
+        <service
+            android:name=".Mute$QuickTile"
+            android:exported="true"
+            android:icon="@drawable/ic_mute"
+            android:label="Silenciar Jueves"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Abre los adjuntos del chat con otra app, solo para mirarlos y cuando tú los tocas. -->
+        <provider
+            android:name=".AttachProvider"
+            android:authorities="com.jueves.asistente.adjuntos"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
+        <!-- Widget de la pantalla de inicio: hora, clima y botones para hablar o escribir. -->
+        <receiver
+            android:name=".JuevesWidget$Big"
+            android:exported="true"
+            android:label="Jueves · Lista">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_jueves_big" />
+        </receiver>
+
+        <receiver
+            android:name=".JuevesWidget$Mini"
+            android:exported="true"
+            android:label="Jueves · Hablar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_jueves_mini" />
+        </receiver>
+
+        <!-- Elegir qué muestra cada widget (también al mantenerlo apretado: Reconfigurar). -->
+        <activity
+            android:name=".WidgetSetupActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name=".JuevesWidget"
+            android:exported="true"
+            android:label="Jueves">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_jueves" />
+        </receiver>
+
+        <!-- Avisa cuando llegas o sales de un lugar, y vuelve a poner los avisos al reiniciar el teléfono. -->
+        <receiver
+            android:name=".PlaceReminders$Receiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+    </application>
+
+</manifest>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="stylesheet" href="base.css"><title>Modo enfoque</title>
+<style>
+#ring { width: 260px; height: 260px; display: block; margin: 6px auto; }
+#time { font-family: Orb; font-size: 46px; fill: #fff; }
+#phase { font-family: Orb; font-size: 12px; letter-spacing: 3px; fill: #27DDEE; }
+.dots { display: flex; gap: 8px; justify-content: center; margin-top: 6px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--ac); }
+.dot.done { background: var(--ac); box-shadow: 0 0 8px var(--ac); }
+</style></head>
+<body>
+<h1>MODO ENFOQUE</h1>
+<p class="sub">Bloques de trabajo con descansos cortos. Jueves te avisa cuando toca parar.</p>
+
+<div class="row" style="margin-bottom:14px" id="lens">
+  <div class="pill" data-w="15">15 min</div>
+  <div class="pill on" data-w="25">25 min</div>
+  <div class="pill" data-w="50">50 min</div>
+</div>
+
+<div class="card center">
+  <svg id="ring" viewBox="0 0 260 260">
+    <circle cx="130" cy="130" r="112" fill="none" stroke="#0F3640" stroke-width="10"/>
+    <circle id="arc" cx="130" cy="130" r="112" fill="none" stroke="#27DDEE" stroke-width="10" stroke-linecap="round"
+      transform="rotate(-90 130 130)" style="filter: drop-shadow(0 0 8px rgba(39,221,238,.7)); transition: stroke-dashoffset .9s linear, stroke .4s"/>
+    <text id="time" x="130" y="140" text-anchor="middle">25:00</text>
+    <text id="phase" x="130" y="176" text-anchor="middle">A TRABAJAR</text>
+  </svg>
+  <div class="dots" id="dots"></div>
+  <div class="btn" id="go">Empezar</div>
+  <div class="btn ghost" id="reset">Reiniciar</div>
+  <p class="muted">Mantén esta pantalla abierta mientras corre el tiempo.</p>
+</div>
+
+<script src="base.js"></script>
+<script>
+var work = 25, rest = 5, phase = 'work', left = work * 60, total = left, timer = null, done = 0, endAt = 0;
+var C = 2 * Math.PI * 112, arc = document.getElementById('arc');
+arc.style.strokeDasharray = C;
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function paint() {
+  document.getElementById('time').textContent = pad(Math.floor(left / 60)) + ':' + pad(left % 60);
+  document.getElementById('phase').textContent = phase === 'work' ? 'A TRABAJAR' : 'DESCANSO';
+  arc.style.stroke = phase === 'work' ? '#27DDEE' : '#3EE08F';
+  arc.style.strokeDashoffset = C * (1 - left / total);
+  var d = document.getElementById('dots'); d.innerHTML = '';
+  for (var i = 0; i < 4; i++) { var e = document.createElement('div'); e.className = 'dot' + (i < done % 4 || (done > 0 && done % 4 === 0) ? ' done' : ''); d.appendChild(e); }
+}
+function tick() {
+  left = Math.max(0, Math.round((endAt - Date.now()) / 1000));
+  if (left <= 0) {
+    if (phase === 'work') {
+      done++; phase = 'rest'; total = left = (done % 4 === 0 ? 15 : rest) * 60;
+      J.vibrate(500); J.say(done % 4 === 0 ? 'Gran trabajo. Te ganaste un descanso largo de quince minutos.' : 'Listo el bloque. Cinco minutos de descanso; estírate un poco.');
+    } else {
+      phase = 'work'; total = left = work * 60;
+      J.vibrate(500); J.say('Se acabó el descanso. De vuelta al trabajo, que yo te cuido el tiempo.');
+    }
+    endAt = Date.now() + left * 1000;
+  }
+  paint();
+}
+document.getElementById('go').addEventListener('click', function () {
+  var b = document.getElementById('go');
+  if (timer) { clearInterval(timer); timer = null; b.textContent = 'Seguir'; return; }
+  endAt = Date.now() + left * 1000; timer = setInterval(tick, 1000); b.textContent = 'Pausa';
+});
+document.getElementById('reset').addEventListener('click', function () {
+  if (timer) clearInterval(timer); timer = null; phase = 'work'; total = left = work * 60;
+  document.getElementById('go').textContent = 'Empezar'; paint();
+});
+document.querySelectorAll('#lens .pill').forEach(function (p) {
+  p.addEventListener('click', function () {
+    if (timer) { J.note('Pausa primero para cambiar el tiempo'); return; }
+    document.querySelectorAll('#lens .pill').forEach(function (q) { q.classList.remove('on'); });
+    p.classList.add('on'); work = parseInt(p.getAttribute('data-w'), 10); rest = work >= 50 ? 10 : 5;
+    phase = 'work'; total = left = work * 60; paint();
+  });
+});
+paint();
+</script>
+</body></html>

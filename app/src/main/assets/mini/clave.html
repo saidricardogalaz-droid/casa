@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="stylesheet" href="base.css"><title>Claves seguras</title>
+<style>
+#pw { font-family: monospace; font-size: 21px; word-break: break-all; text-align: center; padding: 18px 10px;
+  background: var(--s2); border: 1px solid var(--ln); border-radius: 16px; min-height: 64px; letter-spacing: 1px; }
+.bar { height: 8px; border-radius: 8px; background: var(--ln); overflow: hidden; margin: 14px 0 6px; }
+.bar i { display: block; height: 100%; width: 0; transition: width .35s, background .35s; border-radius: 8px; }
+input[type=range] { width: 100%; accent-color: #27DDEE; }
+.opt { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--ln); }
+.opt:last-child { border-bottom: 0; }
+.sw { width: 46px; height: 26px; border-radius: 26px; background: var(--ln); position: relative; transition: background .2s; }
+.sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #9fb3bd; transition: all .2s; }
+.sw.on { background: rgba(39,221,238,.5); } .sw.on::after { left: 23px; background: #fff; }
+</style></head>
+<body>
+<h1>CLAVES SEGURAS</h1>
+<p class="sub">Se crean aquí mismo, en tu teléfono. No se guardan ni se mandan a ningún lado.</p>
+
+<div class="card">
+  <div id="pw" class="pop"></div>
+  <div class="bar"><i id="meter"></i></div>
+  <div class="muted" id="power"></div>
+  <div class="btn" id="copy">Copiar la clave</div>
+  <div class="btn ghost" id="again">Otra</div>
+</div>
+
+<div class="card">
+  <div class="label">LARGO: <span id="lenTxt">16</span></div>
+  <input type="range" id="len" min="8" max="40" value="16">
+  <div class="opt"><span>Mayúsculas</span><div class="sw on" data-k="up"></div></div>
+  <div class="opt"><span>Números</span><div class="sw on" data-k="num"></div></div>
+  <div class="opt"><span>Símbolos</span><div class="sw on" data-k="sym"></div></div>
+  <div class="opt"><span>Fácil de leer (sin 0/O ni l/1)</span><div class="sw" data-k="easy"></div></div>
+</div>
+
+<script src="base.js"></script>
+<script>
+var set = { up: true, num: true, sym: true, easy: false };
+function rnd(n) { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+function make() {
+  var len = parseInt(document.getElementById('len').value, 10);
+  var lo = 'abcdefghijkmnopqrstuvwxyz', up = 'ABCDEFGHJKLMNPQRSTUVWXYZ', num = '23456789', sym = '!@#$%&*?+-=_';
+  if (!set.easy) { lo += 'l'; up += 'IO'; num += '01'; }
+  var groups = [lo]; if (set.up) groups.push(up); if (set.num) groups.push(num); if (set.sym) groups.push(sym);
+  var all = groups.join(''), out = [];
+  groups.forEach(function (g) { out.push(g[rnd(g.length)]); }); // al menos uno de cada tipo
+  while (out.length < len) out.push(all[rnd(all.length)]);
+  for (var i = out.length - 1; i > 0; i--) { var j = rnd(i + 1), t = out[i]; out[i] = out[j]; out[j] = t; }
+  var pw = out.join(''), el = document.getElementById('pw');
+  el.textContent = pw; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  var bits = Math.round(len * Math.log2(all.length));
+  var m = document.getElementById('meter'), p = document.getElementById('power');
+  var pct = Math.min(100, bits / 1.28);
+  m.style.width = pct + '%';
+  m.style.background = bits < 50 ? '#FF5A66' : bits < 75 ? '#F2B35B' : '#3EE08F';
+  p.textContent = bits < 50 ? 'Débil: súbele el largo' : bits < 75 ? 'Buena' : bits < 100 ? 'Muy fuerte' : 'Fortaleza digital';
+  document.getElementById('lenTxt').textContent = len;
+  return pw;
+}
+document.getElementById('len').addEventListener('input', make);
+document.getElementById('again').addEventListener('click', make);
+document.getElementById('copy').addEventListener('click', function () {
+  J.copy(document.getElementById('pw').textContent); J.note('Clave copiada. Guárdala en un lugar seguro');
+});
+document.querySelectorAll('.sw').forEach(function (s) {
+  s.addEventListener('click', function () {
+    var k = s.getAttribute('data-k'); set[k] = !set[k]; s.classList.toggle('on', set[k]); J.vibrate(10); make();
+  });
+});
+make();
+</script>
+</body></html>

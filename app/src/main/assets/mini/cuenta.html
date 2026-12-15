@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="stylesheet" href="base.css"><title>Dividir la cuenta</title></head>
+<body>
+<h1>DIVIDIR LA CUENTA</h1>
+<p class="sub">Escribe el total y cuántos son. Jueves saca cuánto pone cada uno.</p>
+
+<div class="card">
+  <div class="label">TOTAL DE LA CUENTA</div>
+  <input id="total" type="number" inputmode="decimal" placeholder="Ej: 45000">
+</div>
+
+<div class="card">
+  <div class="label">PROPINA</div>
+  <div class="row" id="tips">
+    <div class="pill" data-p="0">Sin propina</div>
+    <div class="pill on" data-p="10">10%</div>
+    <div class="pill" data-p="15">15%</div>
+    <div class="pill" data-p="20">20%</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="label">PERSONAS</div>
+  <div class="row" style="justify-content:space-between">
+    <div class="step" id="less">−</div>
+    <div class="big" id="people" style="font-size:34px">2</div>
+    <div class="step" id="more">+</div>
+  </div>
+</div>
+
+<div class="card center">
+  <div class="label">CADA UNO PONE</div>
+  <div class="big" id="each">$0</div>
+  <div class="muted" id="detail">Escribe el total para empezar</div>
+  <div class="btn" id="copy">Copiar para el grupo</div>
+</div>
+
+<script src="base.js"></script>
+<script>
+var tip = 10, people = 2;
+var total = document.getElementById('total');
+function calc() {
+  var t = parseFloat((total.value || '').replace(',', '.')) || 0;
+  var withTip = t * (1 + tip / 100);
+  var each = people > 0 ? withTip / people : 0;
+  var el = document.getElementById('each');
+  el.textContent = J.money(Math.ceil(each));
+  el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  document.getElementById('people').textContent = people;
+  document.getElementById('detail').textContent = t > 0
+    ? 'Total ' + J.money(withTip) + (tip ? ' con ' + tip + '% de propina' : ' sin propina') + ', entre ' + people + (people === 1 ? ' persona' : ' personas')
+    : 'Escribe el total para empezar';
+  return { t: t, withTip: withTip, each: Math.ceil(each) };
+}
+total.addEventListener('input', calc);
+document.querySelectorAll('#tips .pill').forEach(function (p) {
+  p.addEventListener('click', function () {
+    document.querySelectorAll('#tips .pill').forEach(function (q) { q.classList.remove('on'); });
+    p.classList.add('on'); tip = parseInt(p.getAttribute('data-p'), 10); calc();
+  });
+});
+document.getElementById('less').addEventListener('click', function () { if (people > 1) { people--; calc(); } });
+document.getElementById('more').addEventListener('click', function () { if (people < 50) { people++; calc(); } });
+document.getElementById('copy').addEventListener('click', function () {
+  var r = calc();
+  if (r.t <= 0) { J.note('Primero escribe el total'); return; }
+  J.copy('La cuenta: ' + J.money(r.withTip) + (tip ? ' con ' + tip + '% de propina' : '') + '. Somos ' + people + ', cada uno pone ' + J.money(r.each) + '.');
+  J.note('Copiado. Pégalo en el grupo');
+});
+calc();
+</script>
+</body></html>

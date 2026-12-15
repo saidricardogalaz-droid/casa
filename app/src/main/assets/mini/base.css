@@ -1,0 +1,42 @@
+/* Mini apps de Jueves: el mismo estilo de la app (fondo casi negro, cuadrícula celeste). */
+@font-face { font-family: Orb; src: url(orbitron.ttf); }
+@font-face { font-family: Gro; src: url(grotesk.ttf); }
+@font-face { font-family: Gro; src: url(grotesk_bold.ttf); font-weight: bold; }
+:root { --bg:#03080D; --s1:#06111A; --s2:#0A1A24; --tx:#E6F4F7; --mu:#7E96A3; --ac:#27DDEE; --ac2:#F2B35B; --ok:#3EE08F; --ln:#0F3640; --bad:#FF5A66; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background: var(--bg); color: var(--tx); font-family: Gro, sans-serif; font-size: 16px;
+  background-image:
+    radial-gradient(ellipse at 50% -10%, rgba(39,221,238,.18), transparent 60%),
+    linear-gradient(rgba(39,221,238,.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(39,221,238,.06) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 28px 28px;
+  padding: 18px 16px 40px; user-select: none;
+}
+h1 { font-family: Orb; font-size: 21px; letter-spacing: 2px; margin: 4px 0 2px; color: var(--tx);
+  text-shadow: 0 0 14px rgba(39,221,238,.45); }
+.sub { color: var(--mu); font-size: 13.5px; margin: 0 0 16px; }
+.card { background: rgba(6,17,26,.92); border: 1px solid rgba(39,221,238,.22); border-radius: 22px; padding: 16px; margin-bottom: 14px;
+  box-shadow: 0 0 24px rgba(39,221,238,.06) inset; }
+.label { font-family: Orb; font-size: 10.5px; letter-spacing: 2px; color: var(--ac); margin-bottom: 10px; }
+input[type=text], input[type=number], textarea {
+  width: 100%; background: var(--s2); color: var(--tx); border: 1px solid var(--ln); border-radius: 14px;
+  padding: 13px 14px; font: inherit; font-size: 17px; outline: none; transition: border-color .2s; }
+input:focus, textarea:focus { border-color: var(--ac); }
+.row { display: flex; gap: 8px; align-items: center; }
+.pill { flex: 1; text-align: center; padding: 11px 6px; border-radius: 999px; border: 1px solid var(--ln);
+  background: var(--s2); color: var(--tx); font-size: 14.5px; transition: all .18s; }
+.pill.on { border-color: var(--ac); background: rgba(39,221,238,.16); color: #fff; box-shadow: 0 0 14px rgba(39,221,238,.25); }
+.btn { display: block; width: 100%; text-align: center; padding: 15px; border-radius: 999px; border: 0;
+  background: var(--ac); color: #03080D; font: inherit; font-weight: bold; font-size: 16px; margin-top: 12px;
+  box-shadow: 0 0 22px rgba(39,221,238,.35); transition: transform .12s; }
+.btn.ghost { background: transparent; color: var(--ac); border: 1px solid rgba(39,221,238,.5); box-shadow: none; }
+.btn:active, .pill:active, .step:active { transform: scale(.96); }
+.big { font-family: Orb; font-size: 40px; text-align: center; color: #fff; text-shadow: 0 0 18px rgba(39,221,238,.6); margin: 6px 0; }
+.muted { color: var(--mu); font-size: 13.5px; }
+.center { text-align: center; }
+.step { width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(39,221,238,.45); background: var(--s2);
+  color: var(--ac); font-size: 24px; line-height: 46px; text-align: center; }
+.pop { animation: pop .35s cubic-bezier(.2,1.6,.4,1); }
+@keyframes pop { from { transform: scale(.7); opacity: .2; } to { transform: scale(1); opacity: 1; } }

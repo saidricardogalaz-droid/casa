@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="stylesheet" href="base.css"><title>Decide por mí</title>
+<style>
+#wheelBox { position: relative; width: 300px; height: 300px; margin: 4px auto 0; }
+#wheel { width: 300px; height: 300px; filter: drop-shadow(0 0 18px rgba(39,221,238,.35)); }
+#needle { position: absolute; left: 50%; top: -6px; margin-left: -12px; width: 0; height: 0;
+  border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 24px solid var(--ac2);
+  filter: drop-shadow(0 0 6px rgba(242,179,91,.8)); }
+#result { min-height: 52px; }
+.chipList { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.chip { padding: 8px 12px 8px 14px; border-radius: 999px; background: var(--s2); border: 1px solid var(--ln); font-size: 14px; }
+.chip b { color: var(--mu); margin-left: 8px; font-weight: normal; }
+</style></head>
+<body>
+<h1>DECIDE POR MÍ</h1>
+<p class="sub">¿No te decides? Escribe las opciones y gira. Jueves no tiene favoritos.</p>
+
+<div class="row" style="margin-bottom:14px" id="modes">
+  <div class="pill on" data-m="wheel">Ruleta</div>
+  <div class="pill" data-m="coin">Moneda</div>
+  <div class="pill" data-m="dice">Dado</div>
+</div>
+
+<div class="card" id="optsCard">
+  <div class="label">OPCIONES</div>
+  <div class="row"><input id="opt" type="text" placeholder="Ej: pizza" maxlength="24">
+    <div class="step" id="addOpt" style="flex:none">+</div></div>
+  <div class="chipList" id="chips"></div>
+</div>
+
+<div class="card center">
+  <div id="wheelBox"><div id="needle"></div><canvas id="wheel" width="600" height="600"></canvas></div>
+  <div class="big" id="result" style="font-size:28px"></div>
+  <div class="btn" id="go">Girar</div>
+</div>
+
+<script src="base.js"></script>
+<script>
+var opts = ['Pizza', 'Sushi', 'Hamburguesa', 'Ensalada'];
+var mode = 'wheel', angle = 0, spinning = false;
+var colors = ['#0B3A46', '#0E2A3A', '#123F52', '#0A2533'];
+var cv = document.getElementById('wheel'), ctx = cv.getContext('2d');
+
+function items() {
+  if (mode === 'coin') return ['Cara', 'Sello'];
+  if (mode === 'dice') return ['1', '2', '3', '4', '5', '6'];
+  return opts;
+}
+function draw() {
+  var list = items(), n = Math.max(1, list.length), r = 290, c = 300;
+  ctx.clearRect(0, 0, 600, 600);
+  for (var i = 0; i < n; i++) {
+    var a0 = angle + i * 2 * Math.PI / n - Math.PI / 2, a1 = a0 + 2 * Math.PI / n;
+    ctx.beginPath(); ctx.moveTo(c, c); ctx.arc(c, c, r, a0, a1); ctx.closePath();
+    ctx.fillStyle = colors[i % colors.length]; ctx.fill();
+    ctx.strokeStyle = 'rgba(39,221,238,.55)'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.save(); ctx.translate(c, c); ctx.rotate(a0 + Math.PI / n);
+    ctx.fillStyle = '#E6F4F7'; ctx.font = 'bold ' + (n > 8 ? 26 : 34) + 'px Gro, sans-serif';
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    var t = list[i] || ''; if (t.length > 14) t = t.slice(0, 13) + '…';
+    ctx.fillText(t, r - 26, 0); ctx.restore();
+  }
+  ctx.beginPath(); ctx.arc(c, c, r, 0, 2 * Math.PI); ctx.strokeStyle = '#27DDEE'; ctx.lineWidth = 6; ctx.stroke();
+  ctx.beginPath(); ctx.arc(c, c, 46, 0, 2 * Math.PI); ctx.fillStyle = '#03080D'; ctx.fill();
+  ctx.strokeStyle = '#27DDEE'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.fillStyle = '#27DDEE'; ctx.font = 'bold 30px Orb, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('J', c, c + 2);
+}
+function chips() {
+  var box = document.getElementById('chips'); box.innerHTML = '';
+  opts.forEach(function (o, i) {
+    var d = document.createElement('div'); d.className = 'chip';
+    d.textContent = o; var x = document.createElement('b'); x.textContent = '✕';
+    x.addEventListener('click', function () { if (opts.length > 2) { opts.splice(i, 1); chips(); draw(); } else J.note('Deja al menos dos opciones'); });
+    d.appendChild(x); box.appendChild(d);
+  });
+}
+function addOpt() {
+  var v = document.getElementById('opt').value.trim();
+  if (!v) return;
+  if (opts.length >= 12) { J.note('Hasta 12 opciones'); return; }
+  opts.push(v); document.getElementById('opt').value = ''; chips(); draw();
+}
+document.getElementById('addOpt').addEventListener('click', addOpt);
+document.getElementById('opt').addEventListener('keydown', function (e) { if (e.key === 'Enter') addOpt(); });
+document.querySelectorAll('#modes .pill').forEach(function (p) {
+  p.addEventListener('click', function () {
+    if (spinning) return;
+    document.querySelectorAll('#modes .pill').forEach(function (q) { q.classList.remove('on'); });
+    p.classList.add('on'); mode = p.getAttribute('data-m');
+    document.getElementById('optsCard').style.display = mode === 'wheel' ? 'block' : 'none';
+    document.getElementById('go').textContent = mode === 'coin' ? 'Lanzar la moneda' : mode === 'dice' ? 'Tirar el dado' : 'Girar';
+    document.getElementById('result').textContent = ''; angle = 0; draw();
+  });
+});
+document.getElementById('go').addEventListener('click', function () {
+  if (spinning) return;
+  var list = items(), n = list.length;
+  var pick = window.crypto && crypto.getRandomValues ? crypto.getRandomValues(new Uint32Array(1))[0] % n : Math.floor(Math.random() * n);
+  var seg = 2 * Math.PI / n;
+  // que el centro del elegido termine bajo la aguja (arriba)
+  var target = -(pick * seg + seg / 2);
+  var base = angle - (angle % (2 * Math.PI));
+  var end = base - 6 * 2 * Math.PI + target + (Math.random() - .5) * seg * .6;
+  var start = angle, t0 = null, dur = 3600, lastTick = -1;
+  spinning = true; document.getElementById('result').textContent = '';
+  function frame(ts) {
+    if (t0 === null) t0 = ts;
+    var k = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - k, 4);
+    angle = start + (end - start) * e; draw();
+    var tick = Math.floor(-angle / seg); if (tick !== lastTick) { lastTick = tick; if (k < .97) J.vibrate(6); }
+    if (k < 1) requestAnimationFrame(frame);
+    else {
+      spinning = false;
+      var r = document.getElementById('result'); r.textContent = list[pick];
+      r.classList.remove('pop'); void r.offsetWidth; r.classList.add('pop');
+      J.vibrate(40);
+      J.say(mode === 'dice' ? 'Salió ' + list[pick] + '.' : mode === 'coin' ? 'Salió ' + list[pick].toLowerCase() + '.' : 'Decidido: ' + list[pick] + '. No se aceptan reclamos.');
+    }
+  }
+  requestAnimationFrame(frame);
+});
+chips(); draw();
+</script>
+</body></html>
