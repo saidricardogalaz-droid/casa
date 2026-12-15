@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Grupo de ajustes: caja oscura con borde celeste fino. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#EB050F18" />
+    <corners android:radius="20dp" />
+    <stroke android:width="1dp" android:color="#2E27DDEE" />
+</shape>

@@ -1,0 +1,2430 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg">
+
+    <!-- Fondo: cuadrícula celeste muy fina con un brillo suave que respira. -->
+    <com.jueves.asistente.GridBackgroundView
+        android:id="@+id/gridBg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <ScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginTop="64dp"
+        android:fillViewport="true">
+
+    <LinearLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingLeft="18dp"
+        android:paddingTop="14dp"
+        android:paddingRight="18dp"
+        android:paddingBottom="110dp">
+
+        <!-- Silenciado: arriba de todo, para saber de un vistazo que Jueves no va a hablar ni avisar. -->
+        <LinearLayout
+            android:id="@+id/muteBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            android:background="@drawable/mute_bar"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="14dp"
+            android:paddingTop="10dp"
+            android:paddingRight="8dp"
+            android:paddingBottom="10dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:src="@drawable/ic_mute"
+                android:tint="@color/accent2" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/grotesk_medium"
+                    android:text="Jueves está silenciado"
+                    android:textColor="@color/accent2"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="No escucha, no habla y no manda avisos."
+                    android:textColor="@color/muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/btnUnmute"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:background="@drawable/chip"
+                android:fontFamily="@font/grotesk_medium"
+                android:gravity="center"
+                android:paddingLeft="14dp"
+                android:paddingRight="14dp"
+                android:text="Activar"
+                android:textColor="@color/text"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Cada pestaña de abajo muestra una de estas páginas. -->
+        <!-- VOZ: como una llamada. La hora grande, el núcleo que se mueve al hablar,
+             lo último que hablaron y tres botones: Silenciar, Hablar o Detener y Finalizar. -->
+        <LinearLayout
+            android:id="@+id/pageHome"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="visible">
+
+            <TextView
+                android:id="@+id/bigClock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="4dp"
+                android:fontFamily="@font/orbitron_bold"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.04"
+                android:text="00:00"
+                android:textColor="@color/text"
+                android:textSize="50sp" />
+
+            <TextView
+                android:id="@+id/hudClock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="6dp"
+                android:fontFamily="@font/orbitron_medium"
+                android:letterSpacing="0.22"
+                android:text=""
+                android:textAllCaps="true"
+                android:textColor="@color/muted"
+                android:textSize="11sp" />
+
+            <!-- «En conversación 00:12» mientras hablan. -->
+            <LinearLayout
+                android:id="@+id/convPill"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/conv_pill"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingLeft="14dp"
+                android:paddingRight="16dp"
+                android:visibility="invisible">
+
+                <View
+                    android:layout_width="7dp"
+                    android:layout_height="7dp"
+                    android:background="@drawable/live_dot" />
+
+                <TextView
+                    android:id="@+id/convLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="8dp"
+                    android:fontFamily="@font/grotesk_medium"
+                    android:text="En conversación"
+                    android:textColor="#A8F0C8"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/convTime"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="10dp"
+                    android:fontFamily="@font/orbitron_bold"
+                    android:letterSpacing="0.06"
+                    android:text="00:00"
+                    android:textColor="@color/text"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <!-- El núcleo: el planeta de Jueves dentro de un anillo que brilla. Se gira con el dedo;
+                 tocarlo activa o apaga a Jueves, y si está hablando lo hace callar. -->
+            <com.jueves.asistente.ReactorView
+                android:id="@+id/reactor"
+                android:layout_width="match_parent"
+                android:layout_height="320dp"
+                android:contentDescription="Núcleo de Jueves: tócalo para activarlo o apagarlo" />
+
+            <!-- Cómo se activa: tocando el núcleo (no hay botón aparte). -->
+            <TextView
+                android:id="@+id/planetHint"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="-6dp"
+                android:background="@drawable/chip"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="@font/grotesk_medium"
+                android:paddingLeft="14dp"
+                android:paddingTop="6dp"
+                android:paddingRight="14dp"
+                android:paddingBottom="6dp"
+                android:text="Toca el planeta para activar a Jueves"
+                android:textColor="@color/text"
+                android:textSize="12.5sp" />
+
+            <TextView
+                android:id="@+id/status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center"
+                android:minLines="1"
+                android:text="En pausa"
+                android:textColor="@color/accent"
+                android:textSize="13sp" />
+
+            <!-- Lo último que hablaron, como la transcripción de una llamada. -->
+            <LinearLayout
+                android:id="@+id/talkBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/set_box"
+                android:orientation="vertical"
+                android:paddingLeft="16dp"
+                android:paddingTop="12dp"
+                android:paddingRight="16dp"
+                android:paddingBottom="14dp"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/talkMeLabel"
+                        style="@style/Eyebrow"
+                        android:layout_width="64dp"
+                        android:layout_marginTop="3dp"
+                        android:text="Tú"
+                        android:textColor="@color/muted" />
+
+                    <TextView
+                        android:id="@+id/talkMe"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:maxLines="3"
+                        android:ellipsize="end"
+                        android:textColor="#B8C9D1"
+                        android:textSize="14.5sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/talkJuevesLabel"
+                        style="@style/Eyebrow"
+                        android:layout_width="64dp"
+                        android:layout_marginTop="3dp"
+                        android:text="Jueves" />
+
+                    <TextView
+                        android:id="@+id/talkJueves"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:lineSpacingMultiplier="1.12"
+                        android:maxLines="6"
+                        android:textColor="@color/text"
+                        android:textSize="15sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Silenciar · Hablar o Detener · Finalizar -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:baselineAligned="false"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/btnMute"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:contentDescription="Silenciar Jueves"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageView
+                        android:id="@+id/muteIcon"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:background="@drawable/btn_round"
+                        android:duplicateParentState="true"
+                        android:padding="16dp"
+                        android:src="@drawable/ic_mute"
+                        android:tint="@color/text" />
+
+                    <TextView
+                        android:id="@+id/muteText"
+                        style="@style/Note"
+                        android:layout_width="wrap_content"
+                        android:layout_marginTop="7dp"
+                        android:text="Silenciar"
+                        android:textSize="12.5sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/btnTalk"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageView
+                        android:id="@+id/talkIcon"
+                        android:layout_width="76dp"
+                        android:layout_height="76dp"
+                        android:background="@drawable/btn_talk"
+                        android:contentDescription="Hablar"
+                        android:duplicateParentState="true"
+                        android:padding="23dp"
+                        android:src="@drawable/ic_mic"
+                        android:tint="@color/text" />
+
+                    <TextView
+                        android:id="@+id/talkLabel"
+                        style="@style/Note"
+                        android:layout_width="wrap_content"
+                        android:layout_marginTop="7dp"
+                        android:fontFamily="@font/grotesk_medium"
+                        android:text="Hablar"
+                        android:textColor="@color/text"
+                        android:textSize="12.5sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/btnEnd"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:contentDescription="Finalizar: apaga a Jueves"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageView
+                        android:id="@+id/endIcon"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:background="@drawable/btn_end"
+                        android:duplicateParentState="true"
+                        android:padding="14dp"
+                        android:src="@drawable/ic_hangup"
+                        android:tint="#FFFFFF" />
+
+                    <TextView
+                        android:id="@+id/endText"
+                        style="@style/Note"
+                        android:layout_width="wrap_content"
+                        android:layout_marginTop="7dp"
+                        android:text="Finalizar"
+                        android:textSize="12.5sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Respuestas con voz y Escribir: ya no van en Voz (están en Ajustes y en Chat),
+                 pero quedan para los atajos del ícono. -->
+            <LinearLayout
+                android:id="@+id/btnTalkVoice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:visibility="gone">
+
+                <ImageView
+                    android:id="@+id/talkVoiceIcon"
+                    android:layout_width="1dp"
+                    android:layout_height="1dp"
+                    android:src="@drawable/ic_speaker" />
+
+                <TextView
+                    android:id="@+id/talkVoiceText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/btnTalkWrite"
+                android:layout_width="1dp"
+                android:layout_height="1dp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/heard"
+                style="@style/Note"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- PANEL: el saludo con la hora y el clima, y todo lo que Jueves sabe hacer en fichas. -->
+        <LinearLayout
+            android:id="@+id/pagePanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                style="@style/Card"
+                android:layout_marginTop="4dp"
+                android:paddingBottom="16dp">
+
+                <TextView
+                    android:id="@+id/title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/grotesk_regular"
+                    android:text="Hola"
+                    android:textColor="@color/muted"
+                    android:textSize="15sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/panelClock"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/orbitron_bold"
+                            android:includeFontPadding="false"
+                            android:letterSpacing="0.03"
+                            android:text="00:00"
+                            android:textColor="@color/text"
+                            android:textSize="38sp" />
+
+                        <TextView
+                            android:id="@+id/panelDate"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text=""
+                            android:textColor="@color/muted"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/panelWeather"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="?android:attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="end"
+                        android:orientation="vertical"
+                        android:padding="4dp">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:id="@+id/panelWxRow"
+                            android:visibility="invisible">
+
+                            <ImageView
+                                android:layout_width="26dp"
+                                android:layout_height="26dp"
+                                android:src="@drawable/ic_weather"
+                                android:tint="@color/accent" />
+
+                            <TextView
+                                android:id="@+id/panelTemp"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginLeft="8dp"
+                                android:fontFamily="@font/orbitron_medium"
+                                android:text="--°"
+                                android:textColor="@color/text"
+                                android:textSize="28sp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/panelCity"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text=""
+                            android:textColor="@color/muted"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="14dp"
+                    android:background="#1F27DDEE" />
+
+                <TextView
+                    android:id="@+id/forecastNote"
+                    style="@style/Note"
+                    android:layout_marginTop="10dp"
+                    android:text="Toca aquí para usar tu ubicación y ver el pronóstico."
+                    android:textSize="12.5sp" />
+
+                <TextView
+                    android:id="@+id/readout"
+                    style="@style/Note"
+                    android:layout_marginTop="2dp"
+                    android:text=""
+                    android:textSize="12.5sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/cardPerms"
+                style="@style/Card">
+
+                <TextView
+                    style="@style/Eyebrow"
+                    android:layout_marginBottom="6dp"
+                    android:text="Permisos que faltan" />
+
+                <TextView
+                    android:id="@+id/overlayNote"
+                    style="@style/Note"
+                    android:text="Sin este permiso Android no deja abrir apps, alarmas ni temporizadores cuando Jueves está en segundo plano." />
+
+                <Button
+                    android:id="@+id/btnOverlay"
+                    style="@style/Action"
+                    android:text="Permitir abrir apps" />
+
+                <TextView
+                    android:id="@+id/batteryNote"
+                    style="@style/Note"
+                    android:layout_marginTop="14dp"
+                    android:text="Sin este permiso Android puede apagar a Jueves al rato para ahorrar batería." />
+
+                <Button
+                    android:id="@+id/btnBattery"
+                    style="@style/Action"
+                    android:text="Dejar siempre encendido" />
+            </LinearLayout>
+
+            <!-- El personaje de Jueves, con sus ojos y un botón para cambiarlo. -->
+            <LinearLayout style="@style/Card">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/Eyebrow"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="Personaje" />
+
+                    <TextView
+                        android:id="@+id/btnPanelPersona"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:background="@drawable/chip_select"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="@font/grotesk_medium"
+                        android:gravity="center"
+                        android:paddingLeft="14dp"
+                        android:paddingRight="14dp"
+                        android:text="Cambiar"
+                        android:textColor="@color/accent"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/panelPersona"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/tile"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="10dp">
+
+                    <com.jueves.asistente.EyesView
+                        android:id="@+id/panelEyes"
+                        android:layout_width="84dp"
+                        android:layout_height="54dp" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/panelPersonaName"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/orbitron_medium"
+                            android:letterSpacing="0.08"
+                            android:text=""
+                            android:textAllCaps="true"
+                            android:textColor="@color/accent"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/panelPersonaLine"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text=""
+                            android:textColor="@color/muted"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- El diario de hoy: titulares de verdad, con cara de periódico. -->
+            <LinearLayout
+                android:id="@+id/tileNews"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/tile"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
+
+                <ImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:src="@drawable/ic_news"
+                    android:tint="@color/accent" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="serif"
+                        android:text="El diario de hoy"
+                        android:textColor="@color/text"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Portada, Chile, mundo, deportes y más"
+                        android:textColor="@color/muted"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:src="@drawable/ic_chevron"
+                    android:tint="@color/muted" />
+            </LinearLayout>
+
+
+            <LinearLayout style="@style/Card">
+
+                <TextView
+                    style="@style/Eyebrow"
+                    android:text="Jueves ve" />
+
+                <TextView
+                    style="@style/Note"
+                    android:layout_marginTop="4dp"
+                    android:textSize="12.5sp"
+                    android:text="Muéstrale algo con la cámara o deja que vea tu pantalla mientras juegas, y pregúntale por voz." />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+                    <TextView
+                        android:id="@+id/tileLook"
+                        style="@style/Tile"
+                        android:drawableTop="@drawable/ic_camera"
+                        android:text="Cámara" />
+                    <TextView
+                        android:id="@+id/tileScreen"
+                        style="@style/Tile"
+                        android:layout_marginLeft="10dp"
+                        android:drawableTop="@drawable/ic_screen"
+                        android:text="Mi pantalla" />
+                    <TextView
+                        android:id="@+id/tileTour"
+                        style="@style/Tile"
+                        android:layout_marginLeft="10dp"
+                        android:drawableTop="@drawable/ic_tour"
+                        android:text="Recorrido" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/Note"
+                    android:layout_marginTop="14dp"
+                    android:textSize="12.5sp"
+                    android:text="Sin hablar ni escribir: dibuja lo que quieres, o hazle una seña con la mano a la cámara. También puedes pasar la mano dos veces por encima del teléfono." />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+                    <TextView
+                        android:id="@+id/tileDraw"
+                        style="@style/Tile"
+                        android:drawableTop="@drawable/ic_draw"
+                        android:text="Dibuja una orden" />
+                    <TextView
+                        android:id="@+id/tileSigns"
+                        style="@style/Tile"
+                        android:layout_marginLeft="10dp"
+                        android:drawableTop="@drawable/ic_hand"
+                        android:text="Señas" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+
+                <TextView
+                    style="@style/Eyebrow"
+                    android:text="Rápido" />
+
+                <TextView
+                    style="@style/Note"
+                    android:layout_marginTop="4dp"
+                    android:textSize="12.5sp"
+                    android:text="Un toque y listo. También se lo puedes pedir hablando." />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+                    <TextView
+                        android:id="@+id/tileTimer"
+                        style="@style/Tile"
+                        android:drawableTop="@drawable/ic_q_timer"
+                        android:text="Temporizador" />
+                    <TextView
+                        android:id="@+id/tileAlarm"
+                        style="@style/Tile"
+                        android:layout_marginLeft="10dp"
+                        android:drawableTop="@drawable/ic_q_alarm"
+                        android:text="Alarma" />
+                    <TextView
+                        android:id="@+id/tileTorch"
+                        style="@style/Tile"
+                        android:layout_marginLeft="10dp"
+                        android:drawableTop="@drawable/ic_q_torch"
+                        android:text="Linterna" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+
+                <TextView
+                    style="@style/Eyebrow"
+                    android:text="Teléfono" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+                    <TextView
+                        android:id="@+id/tileVolDown"
+                        style="@style/Tile"
+                        android:drawableTop="@drawable/ic_vol_down"
+                        android:text="Volumen −" />
+                    <TextView
+                        android:id="@+id/tileVolUp"
+                        style="@style/Tile"
+                        android:layout_marginLeft="10dp"
+                        android:drawableTop="@drawable/ic_vol_up"
+                        android:text="Volumen +" />
+                    <TextView
+                        android:id="@+id/tileBright"
+                        style="@style/Tile"
+                        android:layout_marginLeft="10dp"
+                        android:drawableTop="@drawable/ic_bright"
+                        android:text="Brillo" />
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+                    <TextView
+                        android:id="@+id/tileWifi"
+                        style="@style/Tile"
+                        android:drawableTop="@drawable/ic_wifi"
+                        android:text="Wifi" />
+                    <TextView
+                        android:id="@+id/tileBt"
+                        style="@style/Tile"
+                        android:layout_marginLeft="10dp"
+                        android:drawableTop="@drawable/ic_bt"
+                        android:text="Bluetooth" />
+                    <TextView
+                        android:id="@+id/tileData"
+                        style="@style/Tile"
+                        android:layout_marginLeft="10dp"
+                        android:drawableTop="@drawable/ic_globe"
+                        android:text="Datos" />
+                </LinearLayout>
+
+                <!-- Una ficha ancha: el espacio libre y la entrada a Limpiar celular. -->
+                <LinearLayout
+                    android:id="@+id/tileClean"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/tile"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="14dp">
+
+                    <ImageView
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
+                        android:src="@drawable/ic_clean"
+                        android:tint="@color/accent" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/grotesk_medium"
+                            android:text="Limpiar celular"
+                            android:textColor="@color/text"
+                            android:textSize="15sp" />
+
+                        <TextView
+                            android:id="@+id/cleanLine"
+                            style="@style/Hud"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="@font/grotesk_regular"
+                            android:letterSpacing="0"
+                            android:text="Fotos, videos, documentos y apps que más pesan"
+                            android:textSize="13sp" />
+
+                        <view
+                            android:id="@+id/cleanMini"
+                            class="com.jueves.asistente.CleanerActivity$Bar"
+                            android:layout_width="match_parent"
+                            android:layout_height="5dp"
+                            android:layout_marginTop="8dp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+
+                <TextView
+                    style="@style/Eyebrow"
+                    android:text="Casa y tú" />
+
+                <TextView
+                    style="@style/Note"
+                    android:layout_marginTop="4dp"
+                    android:textSize="12.5sp"
+                    android:text="Tus luces por pieza, lo que me has contado, tus notas y la lista de compras." />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+                    <TextView
+                        android:id="@+id/tileHome"
+                        style="@style/Tile"
+                        android:drawableTop="@drawable/ic_home"
+                        android:text="Mi casa" />
+                    <TextView
+                        android:id="@+id/tileMemory"
+                        style="@style/Tile"
+                        android:layout_marginLeft="10dp"
+                        android:drawableTop="@drawable/ic_tree"
+                        android:text="Red neuronal" />
+                    <TextView
+                        android:id="@+id/tileLists"
+                        style="@style/Tile"
+                        android:layout_marginLeft="10dp"
+                        android:drawableTop="@drawable/ic_list"
+                        android:text="Notas y lista" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+
+                <TextView
+                    style="@style/Eyebrow"
+                    android:text="Cielo" />
+
+                <TextView
+                    style="@style/Note"
+                    android:layout_marginTop="4dp"
+                    android:textSize="12.5sp"
+                    android:text="El cielo de hoy calculado en tu teléfono. Apunta hacia arriba y te digo qué es cada punto." />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+                    <TextView
+                        android:id="@+id/tileSky"
+                        style="@style/Tile"
+                        android:drawableTop="@drawable/ic_sky"
+                        android:text="Sol y luna" />
+                    <TextView
+                        android:id="@+id/tileStars"
+                        style="@style/Tile"
+                        android:layout_marginLeft="10dp"
+                        android:drawableTop="@drawable/ic_stars"
+                        android:text="Apunta al cielo" />
+                    <TextView
+                        android:id="@+id/tileIss"
+                        style="@style/Tile"
+                        android:layout_marginLeft="10dp"
+                        android:drawableTop="@drawable/ic_iss"
+                        android:text="Estación Espacial" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+
+                <TextView
+                    style="@style/Eyebrow"
+                    android:text="Tierra y clima" />
+
+                <TextView
+                    style="@style/Note"
+                    android:layout_marginTop="4dp"
+                    android:textSize="12.5sp"
+                    android:text="Toca una hora o un país para verlo. La lluvia y el aire van hora por hora." />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+                    <TextView
+                        android:id="@+id/tileGlobe"
+                        style="@style/Tile"
+                        android:drawableTop="@drawable/ic_globe"
+                        android:text="El mundo" />
+                    <TextView
+                        android:id="@+id/tileWeather"
+                        style="@style/Tile"
+                        android:layout_marginLeft="10dp"
+                        android:drawableTop="@drawable/ic_rain"
+                        android:text="Lluvia y aire" />
+                    <TextView
+                        android:id="@+id/tileQuakes"
+                        style="@style/Tile"
+                        android:layout_marginLeft="10dp"
+                        android:drawableTop="@drawable/ic_quake"
+                        android:text="Sismos" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+
+                <TextView
+                    style="@style/Eyebrow"
+                    android:text="Cerca de ti" />
+
+                <TextView
+                    style="@style/Note"
+                    android:layout_marginTop="4dp"
+                    android:textSize="12.5sp"
+                    android:text="Tiendas abiertas cerca, y tus lugares: el auto, los que guardas y los avisos al llegar." />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+                    <TextView
+                        android:id="@+id/tileNearby"
+                        style="@style/Tile"
+                        android:drawableTop="@drawable/ic_pin"
+                        android:text="Qué hay cerca" />
+                    <TextView
+                        android:id="@+id/tileSpots"
+                        style="@style/Tile"
+                        android:layout_marginLeft="10dp"
+                        android:drawableTop="@drawable/ic_star"
+                        android:text="Mis lugares" />
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_marginLeft="10dp"
+                        android:layout_weight="1" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/Eyebrow"
+                    android:text="Mini apps" />
+
+                <TextView
+                    style="@style/Note"
+                    android:layout_marginTop="4dp"
+                    android:textSize="12.5sp"
+                    android:text="Pequeñas herramientas dentro de Jueves. Funcionan sin internet." />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+                    <TextView
+                        android:id="@+id/tileSplit"
+                        style="@style/Tile"
+                        android:drawableTop="@drawable/ic_split"
+                        android:text="Dividir la cuenta" />
+                    <TextView
+                        android:id="@+id/tileDecide"
+                        style="@style/Tile"
+                        android:layout_marginLeft="10dp"
+                        android:drawableTop="@drawable/ic_dice"
+                        android:text="Decide por mí" />
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+                    <TextView
+                        android:id="@+id/tileFocus"
+                        style="@style/Tile"
+                        android:drawableTop="@drawable/ic_focus"
+                        android:text="Modo enfoque" />
+                    <TextView
+                        android:id="@+id/tileKey"
+                        style="@style/Tile"
+                        android:layout_marginLeft="10dp"
+                        android:drawableTop="@drawable/ic_key"
+                        android:text="Claves seguras" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+
+                <TextView
+                    style="@style/Eyebrow"
+                    android:text="Herramientas" />
+
+                <TextView
+                    style="@style/Note"
+                    android:layout_marginTop="4dp"
+                    android:textSize="12.5sp"
+                    android:text="Para leer un texto en voz alta, conversar en otro idioma o dejar algo derecho." />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+                    <TextView
+                        android:id="@+id/tileRead"
+                        style="@style/Tile"
+                        android:drawableTop="@drawable/ic_read"
+                        android:text="Leer en voz alta" />
+                    <TextView
+                        android:id="@+id/tileTranslate"
+                        style="@style/Tile"
+                        android:layout_marginLeft="10dp"
+                        android:drawableTop="@drawable/ic_translate"
+                        android:text="Traductor" />
+                    <TextView
+                        android:id="@+id/tileLevel"
+                        style="@style/Tile"
+                        android:layout_marginLeft="10dp"
+                        android:drawableTop="@drawable/ic_level"
+                        android:text="Nivel" />
+                </LinearLayout>
+            </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/pageCreate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="visible">
+
+            <!-- Said no quiso esta sección: crear se pide por voz o en el chat. -->
+            <LinearLayout
+                android:id="@+id/cardCreate"
+                style="@style/Card"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/Eyebrow"
+                    android:text="Crear" />
+
+                <TextView
+                    style="@style/Note"
+                    android:text="Escribe de qué lo quieres y elige qué hago. También puedes pedirlo por voz: «dibuja un gato astronauta», «hazme un PowerPoint sobre los volcanes» o «hazme un gráfico de la población de Chile»." />
+
+                <EditText
+                    android:id="@+id/etCreate"
+                    style="@style/Field"
+                    android:layout_marginTop="10dp"
+                    android:hint="Ej: un dragón de neón en Santiago"
+                    android:inputType="textCapSentences" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnMakeImage"
+                        style="@style/Action"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="Imagen" />
+
+                    <Button
+                        android:id="@+id/btnMakePdf"
+                        style="@style/Action"
+                        android:layout_width="0dp"
+                        android:layout_marginLeft="8dp"
+                        android:layout_weight="1"
+                        android:text="PDF" />
+
+                    <Button
+                        android:id="@+id/btnMakeWord"
+                        style="@style/Action"
+                        android:layout_width="0dp"
+                        android:layout_marginLeft="8dp"
+                        android:layout_weight="1"
+                        android:text="Word" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnMakeSlides"
+                        style="@style/Action"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="PowerPoint" />
+
+                    <Button
+                        android:id="@+id/btnMakeChart"
+                        style="@style/Action"
+                        android:layout_width="0dp"
+                        android:layout_marginLeft="8dp"
+                        android:layout_weight="1"
+                        android:text="Gráfico" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/createOut"
+                    style="@style/Note"
+                    android:layout_marginTop="10dp"
+                    android:textColor="@color/text" />
+
+                <TextView
+                    style="@style/Note"
+                    android:layout_marginTop="6dp"
+                    android:textSize="12sp"
+                    android:text="Con tu clave de Gemini, las imágenes las intento con Nano Banana (el modelo de imágenes de Google); la clave gratis casi nunca lo trae, y entonces las hace Pollinations, un servicio gratis al que se manda lo que pides. Los PowerPoint y gráficos usan tu clave de Gemini para los datos; sin clave, el PowerPoint sale de Wikipedia. Videos no: el modelo de video de Google solo funciona pagando." />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+
+                <TextView
+                    style="@style/Eyebrow"
+                    android:text="Mis creaciones" />
+
+                <TextView
+                    android:id="@+id/creationsEmpty"
+                    style="@style/Note"
+                    android:text="Todavía no has creado nada." />
+
+                <LinearLayout
+                    android:id="@+id/creationsList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+        </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/pageSettings"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <!-- Encabezado: en el índice dice «Ajustes»; dentro de una sección, su nombre y la flecha para volver. -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/setBack"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginRight="8dp"
+                    android:background="@drawable/set_icon"
+                    android:contentDescription="Volver a Ajustes"
+                    android:padding="9dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_back"
+                    android:tint="@color/text"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/setTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/grotesk_medium"
+                        android:letterSpacing="-0.02"
+                        android:text="Ajustes"
+                        android:textColor="@color/text"
+                        android:textSize="28sp" />
+
+                    <TextView
+                        android:id="@+id/setSub"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Cómo es, cómo te habla y qué puede hacer"
+                        android:textColor="@color/muted"
+                        android:textSize="14sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Índice: se arma en MainActivity.buildSettingsIndex(). -->
+            <LinearLayout
+                android:id="@+id/setIndex"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <!-- ============ Personaje y voz ============ -->
+            <LinearLayout
+                android:id="@+id/secVoice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView style="@style/SetLabel" android:text="PERSONAJE" />
+
+                <LinearLayout style="@style/SetBox" android:paddingTop="14dp">
+
+                    <TextView
+                        style="@style/SetNote"
+                        android:paddingBottom="0dp"
+                        android:text="Toca uno para elegirlo y escucharlo. Igual lo llamas con «jueves»." />
+
+                    <LinearLayout
+                        android:id="@+id/charGrid"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="vertical" />
+
+                    <TextView
+                        android:id="@+id/charAbout"
+                        style="@style/SetNote"
+                        android:layout_marginTop="12dp"
+                        android:paddingBottom="0dp" />
+                </LinearLayout>
+
+                <TextView style="@style/SetLabel" android:text="PERSONALIDAD" />
+
+                <LinearLayout style="@style/SetBox" android:paddingTop="12dp">
+
+                    <TextView
+                        style="@style/SetNote"
+                        android:paddingBottom="0dp"
+                        android:text="Cómo habla Jueves, con cualquier voz y cualquier personaje." />
+
+                    <Spinner
+                        android:id="@+id/spPersona"
+                        style="@style/Picker" />
+
+                    <TextView
+                        android:id="@+id/personaAbout"
+                        style="@style/SetNote"
+                        android:layout_marginTop="8dp"
+                        android:paddingBottom="0dp" />
+
+                    <Button
+                        android:id="@+id/btnPersonaTest"
+                        style="@style/ActionGhost"
+                        android:layout_marginTop="8dp"
+                        android:text="Escuchar cómo habla" />
+                </LinearLayout>
+
+                <TextView style="@style/SetLabel" android:text="VOZ" />
+
+                <LinearLayout style="@style/SetBox" android:paddingTop="12dp">
+
+                    <TextView
+                        style="@style/SetNote"
+                        android:paddingBottom="0dp"
+                        android:text="Voz del teléfono que usa" />
+
+                    <Spinner
+                        android:id="@+id/spVoice"
+                        style="@style/Picker" />
+
+                    <Spinner
+                        android:id="@+id/spStyle"
+                        style="@style/Picker"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/btnVoiceTest"
+                            style="@style/Action"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:layout_marginRight="8dp"
+                            android:text="Probar voz" />
+
+                        <Button
+                            android:id="@+id/btnMoreVoices"
+                            style="@style/ActionGhost"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="Más voces" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView style="@style/SetLabel" android:text="VOCES MEJORES" />
+
+                <LinearLayout style="@style/SetBox" android:paddingTop="14dp">
+
+                    <TextView
+                        android:id="@+id/neuralNote"
+                        style="@style/SetNote"
+                        android:paddingBottom="0dp"
+                        android:text="Voces mucho más naturales que suenan dentro de Jueves, sin internet. Se bajan una sola vez (mejor con wifi)." />
+
+                    <LinearLayout
+                        android:id="@+id/neuralList"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="vertical" />
+                </LinearLayout>
+
+                <TextView style="@style/SetLabel" android:text="VOCES DE GEMINI" />
+
+                <LinearLayout style="@style/SetBox" android:paddingTop="14dp">
+
+                    <TextView
+                        android:id="@+id/geminiVoiceNote"
+                        style="@style/SetNote"
+                        android:paddingBottom="0dp" />
+
+                    <LinearLayout
+                        android:id="@+id/geminiVoiceList"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ============ Idioma ============ -->
+            <LinearLayout
+                android:id="@+id/secLang"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout style="@style/SetBox" android:layout_marginTop="18dp" android:paddingTop="14dp">
+
+                    <TextView
+                        style="@style/SetNote"
+                        android:paddingBottom="0dp"
+                        android:text="En qué idioma te escucha, te habla y te responde Jueves. Las pantallas siguen en español." />
+
+                    <LinearLayout
+                        android:id="@+id/langList"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="vertical" />
+
+                    <TextView
+                        android:id="@+id/langNote"
+                        style="@style/SetNote"
+                        android:layout_marginTop="10dp"
+                        android:paddingBottom="0dp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ============ Cómo lo llamas ============ -->
+            <LinearLayout
+                android:id="@+id/secWake"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView style="@style/SetLabel" android:text="FRASES PARA LLAMARLO" />
+
+                <LinearLayout style="@style/SetBox" android:paddingTop="12dp">
+
+                    <EditText
+                        android:id="@+id/etWake"
+                        style="@style/Field"
+                        android:layout_marginTop="0dp"
+                        android:hint="oye jueves, hola jueves"
+                        android:inputType="text" />
+
+                    <TextView
+                        style="@style/SetNote"
+                        android:layout_marginTop="8dp"
+                        android:paddingBottom="0dp"
+                        android:text="Puedes poner varias, separadas por coma. Se guarda al volver." />
+                </LinearLayout>
+
+                <LinearLayout style="@style/SetBox" android:layout_marginTop="12dp">
+
+                    <Switch
+                        android:id="@+id/swShortWake"
+                        style="@style/SetToggle"
+                        android:text="Despertarlo con solo decir «jueves»" />
+
+                    <TextView
+                        style="@style/SetNote"
+                        android:paddingBottom="0dp"
+                        android:text="Di «jueves» solo, espera el pitido y dile lo que quieres. Mientras él habla se usa «oye jueves», para que no se active con su propia voz." />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ============ Conversación y sonidos ============ -->
+            <LinearLayout
+                android:id="@+id/secTalk"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout style="@style/SetBox" android:layout_marginTop="18dp">
+
+                    <Switch
+                        android:id="@+id/swVoiceReply"
+                        style="@style/SetToggle"
+                        android:text="Responder hablando" />
+
+                    <TextView
+                        style="@style/SetNote"
+                        android:text="Jueves te contesta en voz alta. Si lo apagas, la respuesta llega como mensaje de chat encima de cualquier app. También lo cambias diciendo «responde por escrito» o «vuelve a hablar»." />
+
+                    <View style="@style/SetLine" />
+
+                    <Switch
+                        android:id="@+id/swFollowUp"
+                        style="@style/SetToggle"
+                        android:text="Conversación seguida" />
+
+                    <TextView
+                        style="@style/SetNote"
+                        android:text="Después de responder te sigue escuchando, así no tienes que decir «jueves» cada vez. Si te quedas callado más de lo que elijas aquí, o dices «gracias» o «chao», vuelve a esperar sin apagarse." />
+
+                    <Spinner
+                        android:id="@+id/spTalkLong"
+                        style="@style/Picker" />
+
+                    <View style="@style/SetLine" />
+
+                    <Switch
+                        android:id="@+id/swWave"
+                        style="@style/SetToggle"
+                        android:text="Pasar la mano abre las Señas" />
+
+                    <TextView
+                        style="@style/SetNote"
+                        android:text="Pasa la mano dos veces sobre la parte de arriba de la pantalla y se abre la cámara de señas, sin tocar el teléfono ni hablar. Funciona mientras Jueves está escuchando." />
+
+                    <View style="@style/SetLine" />
+
+                    <Switch
+                        android:id="@+id/swSounds"
+                        style="@style/SetToggle"
+                        android:text="Sonidos de Jueves" />
+
+                    <TextView
+                        style="@style/SetNote"
+                        android:text="Un pitido al tocar Hablar y otros suaves al mandar o terminar algo. En silencio no suenan." />
+
+                    <View style="@style/SetLine" />
+
+                    <Switch
+                        android:id="@+id/swInterrupt"
+                        style="@style/SetToggle"
+                        android:text="Poder interrumpirlo" />
+
+                    <TextView
+                        style="@style/SetNote"
+                        android:text="Mientras habla, di «jueves» o «oye jueves» para darle otra orden, o «cállate», «para» o «espera» para que se calle." />
+
+                    <View style="@style/SetLine" />
+
+                    <Switch
+                        android:id="@+id/swMoody"
+                        style="@style/SetToggle"
+                        android:text="Se molesta si lo cortas mucho" />
+
+                    <TextView
+                        style="@style/SetNote"
+                        android:text="Si lo interrumpes varias veces seguidas, a veces te lo hace notar con humor, como lo haría una persona." />
+
+                    <View style="@style/SetLine" />
+
+                    <Switch
+                        android:id="@+id/swOwnVolume"
+                        style="@style/SetToggle"
+                        android:text="Volumen propio de Jueves" />
+
+                    <TextView
+                        style="@style/SetNote"
+                        android:text="Jueves suena con el volumen de alarma, aparte del de juegos y videos. Así puedes jugar con el juego en silencio y Jueves hablando, o dejarlo más fuerte que el juego." />
+
+                    <View style="@style/SetLine" />
+
+                    <Switch
+                        android:id="@+id/swChatSpeaks"
+                        style="@style/SetToggle"
+                        android:text="El chat responde hablando" />
+
+                    <TextView
+                        style="@style/SetNote"
+                        android:text="Aunque le escribas, Jueves te lee su respuesta en voz alta." />
+
+                    <View style="@style/SetLine" />
+
+                    <Switch
+                        android:id="@+id/swShowTalk"
+                        style="@style/SetToggle"
+                        android:text="Conversación en Inicio" />
+
+                    <TextView
+                        style="@style/SetNote"
+                        android:text="Bajo el planeta ves lo último que dijiste y lo que te contestó." />
+
+                    <View style="@style/SetLine" />
+
+                    <Switch
+                        android:id="@+id/swHeard"
+                        style="@style/SetToggle"
+                        android:text="Mostrar lo que entendí" />
+
+                    <TextView
+                        style="@style/SetNote"
+                        android:text="Ves lo que Jueves entendió antes de que responda." />
+
+                    <View style="@style/SetLine" />
+
+                    <Switch
+                        android:id="@+id/swSpeakPrivate"
+                        style="@style/SetToggle"
+                        android:text="Leer avisos en voz alta" />
+
+                    <TextView
+                        style="@style/SetNote"
+                        android:paddingBottom="0dp"
+                        android:text="Apagado, los mensajes y la pantalla te llegan como notificación, sin voz. Nunca lee tus WhatsApp por su cuenta." />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ============ Inteligencia ============ -->
+            <LinearLayout
+                android:id="@+id/secAi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView style="@style/SetLabel" android:text="CLAVES DE GEMINI" />
+
+                <LinearLayout style="@style/SetBox" android:paddingTop="14dp">
+
+                    <TextView
+                        style="@style/SetNote"
+                        android:paddingBottom="0dp"
+                        android:text="Sin clave responde lo básico. Con una clave gratis de Gemini conversa, escribe tus PDF y Word y te explica la pantalla. Queda solo en tu teléfono." />
+
+                    <EditText
+                        android:id="@+id/etGemini"
+                        style="@style/Field"
+                        android:layout_marginTop="12dp"
+                        android:hint="Pega aquí tu clave principal"
+                        android:inputType="textPassword" />
+
+                    <Button
+                        android:id="@+id/btnGeminiSave"
+                        style="@style/Action"
+                        android:text="Guardar y probar la clave" />
+
+                    <Button
+                        android:id="@+id/btnGeminiHelp"
+                        style="@style/ActionGhost"
+                        android:layout_marginTop="8dp"
+                        android:text="Sacar mi clave gratis" />
+
+                    <TextView
+                        android:id="@+id/geminiNote"
+                        style="@style/SetNote"
+                        android:layout_marginTop="8dp"
+                        android:paddingBottom="0dp"
+                        android:textColor="@color/accent" />
+
+                    <TextView
+                        style="@style/SetNote"
+                        android:layout_marginTop="14dp"
+                        android:paddingBottom="0dp"
+                        android:text="Más claves (hasta 10). Si una se queda sin cupo del día, sigo solo con la siguiente. Puedes sacar otra con otra cuenta de Google." />
+
+                    <LinearLayout
+                        android:id="@+id/geminiKeys"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:orientation="vertical" />
+
+                    <EditText
+                        android:id="@+id/etGeminiMore"
+                        style="@style/Field"
+                        android:layout_marginTop="8dp"
+                        android:hint="Pega otra clave"
+                        android:inputType="textPassword" />
+
+                    <Button
+                        android:id="@+id/btnGeminiAdd"
+                        style="@style/ActionGhost"
+                        android:layout_marginTop="8dp"
+                        android:text="Agregar esta clave" />
+
+                </LinearLayout>
+
+                <TextView style="@style/SetLabel" android:text="RESPALDO GRATIS (OPCIONAL)" />
+
+                <LinearLayout style="@style/SetBox" android:paddingTop="14dp">
+
+                    <TextView
+                        style="@style/SetNote"
+                        android:paddingBottom="0dp"
+                        android:text="Otra IA gratis con tus propias claves (Groq, hasta 10: si una se agota, sigue con la siguiente). Solo se usa si Gemini no puede responder. Entiende texto y fotos, no PDF ni audio. Queda solo en tu teléfono." />
+
+                    <EditText
+                        android:id="@+id/etGroq"
+                        style="@style/Field"
+                        android:layout_marginTop="12dp"
+                        android:hint="Pega una o varias claves de Groq (gsk_...)"
+                        android:inputType="textPassword" />
+
+                    <Button
+                        android:id="@+id/btnGroqSave"
+                        style="@style/Action"
+                        android:text="Guardar y probar" />
+
+                    <Button
+                        android:id="@+id/btnGroqHelp"
+                        style="@style/ActionGhost"
+                        android:layout_marginTop="8dp"
+                        android:text="Sacar mi clave gratis de Groq" />
+
+                    <Button
+                        android:id="@+id/btnGroqClear"
+                        style="@style/ActionGhost"
+                        android:layout_marginTop="8dp"
+                        android:text="Quitar las claves de Groq"
+                        android:textColor="@color/muted"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/groqNote"
+                        style="@style/SetNote"
+                        android:layout_marginTop="8dp"
+                        android:paddingBottom="0dp"
+                        android:textColor="@color/accent"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <TextView style="@style/SetLabel" android:text="MEMORIA" />
+
+                <LinearLayout style="@style/SetBox">
+
+                    <Switch
+                        android:id="@+id/swMemoryAi"
+                        style="@style/SetToggle"
+                        android:text="Usar lo que sé de ti" />
+
+                    <TextView
+                        style="@style/SetNote"
+                        android:paddingBottom="0dp"
+                        android:text="Lo que le cuentas (tu nombre, tus gustos) se guarda en el teléfono. Si esto está prendido, también va a Gemini al responder, para que te conozca." />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ============ Ciudad, música y computador ============ -->
+            <LinearLayout
+                android:id="@+id/secPlace"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView style="@style/SetLabel" android:text="CLIMA" />
+
+                <LinearLayout style="@style/SetBox" android:paddingTop="14dp">
+
+                    <TextView
+                        style="@style/SetNote"
+                        android:paddingBottom="0dp"
+                        android:text="Tu ciudad (o usa tu ubicación)" />
+
+                    <EditText
+                        android:id="@+id/etCity"
+                        style="@style/Field"
+                        android:hint="Ej: Santiago"
+                        android:inputType="textCapWords" />
+
+                    <Button
+                        android:id="@+id/btnLocation"
+                        style="@style/ActionGhost"
+                        android:text="Usar mi ubicación" />
+
+                    <TextView
+                        android:id="@+id/locationNote"
+                        style="@style/SetNote"
+                        android:layout_marginTop="6dp"
+                        android:paddingBottom="0dp" />
+                </LinearLayout>
+
+                <TextView style="@style/SetLabel" android:text="MÚSICA Y COMPUTADOR" />
+
+                <LinearLayout style="@style/SetBox" android:paddingTop="14dp">
+
+                    <TextView
+                        style="@style/SetNote"
+                        android:paddingBottom="0dp"
+                        android:text="App de música" />
+
+                    <EditText
+                        android:id="@+id/etMusic"
+                        style="@style/Field"
+                        android:hint="ArchiveTune"
+                        android:inputType="text" />
+
+                    <TextView
+                        style="@style/SetNote"
+                        android:layout_marginTop="14dp"
+                        android:paddingBottom="0dp"
+                        android:text="Dirección MAC del computador, para prenderlo" />
+
+                    <EditText
+                        android:id="@+id/etMac"
+                        style="@style/Field"
+                        android:hint="Ej: A1:B2:C3:D4:E5:F6"
+                        android:inputType="textCapCharacters" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/btnSave"
+                    style="@style/Action"
+                    android:layout_marginTop="16dp"
+                    android:text="Guardar" />
+            </LinearLayout>
+
+            <!-- ============ Manejar apps ============ -->
+            <LinearLayout
+                android:id="@+id/secApps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout style="@style/SetBox" android:layout_marginTop="18dp" android:paddingTop="14dp">
+
+                    <TextView
+                        style="@style/SetNote"
+                        android:paddingBottom="0dp"
+                        android:text="Deja que Jueves toque botones, escriba, deslice y mande WhatsApp por ti. Android te va a advertir que ese permiso deja ver la pantalla: Jueves solo la mira cuando le das una orden y no guarda ni manda nada." />
+
+                    <TextView
+                        android:id="@+id/accessNote"
+                        style="@style/SetNote"
+                        android:layout_marginTop="10dp"
+                        android:paddingBottom="0dp"
+                        android:textColor="@color/accent" />
+
+                    <Button
+                        android:id="@+id/btnAccess"
+                        style="@style/Action"
+                        android:text="Activar manejo de apps" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/SetBox" android:layout_marginTop="12dp">
+
+                    <Switch
+                        android:id="@+id/swConfirm"
+                        style="@style/SetToggle"
+                        android:checked="true"
+                        android:enabled="false"
+                        android:text="Preguntar antes de actuar" />
+
+                    <TextView
+                        style="@style/SetNote"
+                        android:paddingBottom="0dp"
+                        android:text="Antes de mandar, tocar, instalar o borrar algo, te dice qué va a hacer y espera tu «sí». Siempre está activo, por seguridad." />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/btnPhotos"
+                    style="@style/ActionGhost"
+                    android:layout_marginTop="14dp"
+                    android:text="Permitir ver fotos (para borrarlas)" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/setFoot"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:gravity="center"
+                android:text="Todo se guarda solo en este teléfono."
+                android:textColor="@color/muted"
+                android:textSize="12.5sp" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/pageHelp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout style="@style/Card">
+
+                <TextView
+                    style="@style/Eyebrow"
+                    android:text="Qué le puedes pedir" />
+
+                <LinearLayout
+                    android:id="@+id/help"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </LinearLayout>
+    </ScrollView>
+
+    <!-- El chat va aparte del resto: arriba fijo, los mensajes con su propio scroll y la caja de escribir
+         siempre abajo, sobre el teclado. Así no se mueve todo junto ni se pega al escribir. -->
+    <LinearLayout
+        android:id="@+id/pageChat"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginTop="64dp"
+        android:orientation="vertical"
+        android:paddingLeft="16dp"
+        android:paddingTop="10dp"
+        android:paddingRight="16dp"
+        android:visibility="gone">
+
+        <!-- Arriba: el menú de conversaciones, la conversación actual al centro y una nueva. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnChats"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="@drawable/btn_round"
+                android:contentDescription="Tus conversaciones"
+                android:padding="12dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_menu"
+                android:tint="@color/text" />
+
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1">
+
+                <LinearLayout
+                    android:id="@+id/chatTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_gravity="center"
+                    android:layout_marginLeft="10dp"
+                    android:layout_marginRight="10dp"
+                    android:background="@drawable/chat_pill"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingLeft="8dp"
+                    android:paddingRight="14dp">
+
+                    <FrameLayout
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:background="@drawable/avatar_eyes">
+
+                        <com.jueves.asistente.EyesView
+                            android:id="@+id/chatEyes"
+                            android:layout_width="22dp"
+                            android:layout_height="14dp"
+                            android:layout_gravity="center" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:id="@+id/chatSub"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="8dp"
+                        android:ellipsize="end"
+                        android:fontFamily="@font/grotesk_medium"
+                        android:maxLines="1"
+                        android:maxWidth="140dp"
+                        android:text="Jueves"
+                        android:textColor="@color/text"
+                        android:textSize="14.5sp" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <ImageButton
+                android:id="@+id/btnGhost"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:layout_marginRight="8dp"
+                android:background="@drawable/btn_round"
+                android:contentDescription="Chat incógnito"
+                android:padding="12dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_ghost"
+                android:tint="@color/text" />
+
+            <ImageButton
+                android:id="@+id/btnNewChat"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="@drawable/btn_round"
+                android:contentDescription="Conversación nueva"
+                android:padding="12dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_compose"
+                android:tint="@color/text" />
+        </LinearLayout>
+
+        <ScrollView
+            android:id="@+id/chatsScroll"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:scrollbars="none"
+            android:visibility="gone">
+
+            <!-- Tus conversaciones: se abre con el botón de las rayitas y tapa el chat. -->
+            <LinearLayout
+                android:id="@+id/chatsPanel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="16dp"
+                android:paddingBottom="24dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="4dp"
+                    android:fontFamily="@font/grotesk_medium"
+                    android:text="Tus conversaciones"
+                    android:textColor="@color/text"
+                    android:textSize="22sp" />
+
+                <TextView
+                    android:id="@+id/btnNewChat2"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/chat_row"
+                    android:drawableLeft="@drawable/ic_compose"
+                    android:drawablePadding="12dp"
+                    android:drawableTint="@color/accent"
+                    android:fontFamily="@font/grotesk_medium"
+                    android:gravity="center_vertical"
+                    android:paddingLeft="14dp"
+                    android:text="Conversación nueva"
+                    android:textColor="@color/text"
+                    android:textSize="15sp" />
+
+                <EditText
+                    android:id="@+id/etChatSearch"
+                    style="@style/Field"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/composer"
+                    android:hint="Buscar"
+                    android:imeOptions="actionSearch"
+                    android:inputType="text"
+                    android:paddingLeft="18dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="4dp"
+                    android:layout_marginTop="18dp"
+                    android:text="Recientes"
+                    android:textColor="@color/muted"
+                    android:textSize="13sp" />
+
+                <LinearLayout
+                    android:id="@+id/chatsList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="vertical" />
+
+                <TextView
+                    style="@style/Note"
+                    android:layout_marginTop="12dp"
+                    android:text="En todas las conversaciones Jueves se acuerda de lo que sabe de ti." />
+            </LinearLayout>
+
+        </ScrollView>
+
+        <FrameLayout
+            android:id="@+id/chatScrollBox"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+        <ScrollView
+            android:id="@+id/chatScroll"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fadingEdgeLength="22dp"
+            android:overScrollMode="ifContentScrolls"
+            android:requiresFadingEdge="vertical"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/chatBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="10dp">
+
+                <!-- Conversación vacía: los ojos del personaje y un saludo al centro. -->
+                <LinearLayout
+                    android:id="@+id/chatEmpty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:paddingTop="70dp"
+                    android:paddingBottom="20dp"
+                    android:visibility="gone">
+
+                    <com.jueves.asistente.EyesView
+                        android:id="@+id/chatHeroEyes"
+                        android:layout_width="96dp"
+                        android:layout_height="56dp" />
+
+                    <TextView
+                        android:id="@+id/chatHello"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:fontFamily="@font/grotesk_medium"
+                        android:gravity="center"
+                        android:text="Buenas tardes"
+                        android:textColor="@color/text"
+                        android:textSize="27sp" />
+
+                    <TextView
+                        android:id="@+id/chatHelloSub"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="24dp"
+                        android:layout_marginTop="6dp"
+                        android:layout_marginRight="24dp"
+                        android:gravity="center"
+                        android:text="Pregúntame lo que quieras."
+                        android:textColor="@color/muted"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/chatList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="vertical"
+                    android:paddingLeft="4dp"
+                    android:paddingRight="4dp" />
+
+            </LinearLayout>
+        </ScrollView>
+
+            <!-- Aparece si subiste a leer: un toque y vuelve a lo último. -->
+            <ImageButton
+                android:id="@+id/btnChatDown"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/btn_round"
+                android:contentDescription="Ir a lo último"
+                android:elevation="4dp"
+                android:padding="10dp"
+                android:rotation="180"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_arrow_up"
+                android:tint="@color/text"
+                android:visibility="gone" />
+        </FrameLayout>
+
+            <!-- Ideas: salen solas en una conversación vacía y con el + en cualquier momento. -->
+            <HorizontalScrollView
+                android:id="@+id/chatChipsBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/chatChips"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
+            <!-- La caja para escribir: el texto arriba; el +, el micrófono y enviar abajo. -->
+            <LinearLayout
+                android:id="@+id/chatComposer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="96dp"
+                android:background="@drawable/composer"
+                android:elevation="6dp"
+                android:orientation="vertical"
+                android:paddingLeft="8dp"
+                android:paddingTop="6dp"
+                android:paddingRight="8dp"
+                android:paddingBottom="8dp">
+
+                <!-- Lo que vas a mandar: fotos, videos y archivos, antes de enviarlos. -->
+                <HorizontalScrollView
+                    android:id="@+id/chatTray"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipToPadding="false"
+                    android:paddingLeft="4dp"
+                    android:paddingTop="6dp"
+                    android:paddingRight="4dp"
+                    android:scrollbars="none"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:id="@+id/chatTrayList"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
+
+                <EditText
+                    android:id="@+id/etChat"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@null"
+                    android:hint="Escríbele a Jueves"
+                    android:imeOptions="actionSend"
+                    android:inputType="textCapSentences|textMultiLine"
+                    android:maxLines="6"
+                    android:minHeight="46dp"
+                    android:paddingLeft="10dp"
+                    android:paddingRight="10dp"
+                    android:textColor="@color/text"
+                    android:textColorHint="#807E96A3"
+                    android:textSize="16sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageButton
+                        android:id="@+id/btnIdeas"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="@drawable/btn_round"
+                        android:contentDescription="Adjuntar fotos, videos o archivos"
+                        android:padding="10dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_plus"
+                        android:tint="@color/text" />
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1" />
+
+                    <ImageButton
+                        android:id="@+id/btnMic"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="@drawable/btn_round"
+                        android:contentDescription="Dictar"
+                        android:padding="10dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_mic"
+                        android:tint="@color/text" />
+
+                    <ImageButton
+                        android:id="@+id/btnSend"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:layout_marginLeft="8dp"
+                        android:background="@drawable/btn_send_light"
+                        android:contentDescription="Enviar"
+                        android:padding="11dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_arrow_up" />
+                </LinearLayout>
+            </LinearLayout>
+    </LinearLayout>
+
+    <!-- Arriba, siempre: el logo, el nombre, cómo está Jueves, la ayuda y los ajustes. -->
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:background="@drawable/header_bg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingLeft="16dp"
+        android:paddingRight="14dp">
+
+        <ImageView
+            android:id="@+id/topCore"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:contentDescription="Jueves"
+            android:src="@drawable/ic_core" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/brand"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/orbitron_bold"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.16"
+                android:text="JUEVES"
+                android:textColor="@color/accent"
+                android:textSize="19sp" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View
+                    android:id="@+id/liveDot"
+                    android:layout_width="7dp"
+                    android:layout_height="7dp"
+                    android:background="@drawable/live_dot_off" />
+
+                <TextView
+                    android:id="@+id/hudState"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="6dp"
+                    android:fontFamily="@font/grotesk_medium"
+                    android:text="En pausa"
+                    android:textColor="@color/muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Ayuda: qué le puedes pedir. -->
+        <TextView
+            android:id="@+id/btnHelp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/icon_box"
+            android:contentDescription="¿Qué le puedo pedir?"
+            android:fontFamily="@font/orbitron_bold"
+            android:gravity="center"
+            android:text="\?"
+            android:textColor="@color/accent"
+            android:textSize="17sp" />
+
+        <ImageButton
+            android:id="@+id/btnSettings"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginLeft="10dp"
+            android:background="@drawable/icon_box"
+            android:contentDescription="Ajustes"
+            android:padding="9dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_tab_settings"
+            android:tint="@color/accent" />
+    </LinearLayout>
+
+    <!-- Barra de pestañas: Voz, Chat y Panel. -->
+    <LinearLayout
+        android:id="@+id/nav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_marginLeft="14dp"
+        android:layout_marginRight="14dp"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/nav_bar"
+        android:elevation="12dp"
+        android:orientation="horizontal"
+        android:padding="6dp">
+
+        <TextView
+            android:id="@+id/tabHome"
+            style="@style/Tab"
+            android:drawableLeft="@drawable/ic_mic"
+            android:text="Voz" />
+
+        <TextView
+            android:id="@+id/tabChat"
+            style="@style/Tab"
+            android:layout_marginLeft="4dp"
+            android:drawableLeft="@drawable/ic_tab_chat"
+            android:text="Chat" />
+
+        <TextView
+            android:id="@+id/tabPanel"
+            style="@style/Tab"
+            android:layout_marginLeft="4dp"
+            android:drawableLeft="@drawable/ic_tab_panel"
+            android:text="Panel" />
+    </LinearLayout>
+</FrameLayout>

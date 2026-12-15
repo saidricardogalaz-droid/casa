@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Un tipo de lugar arriba del mapa (Farmacia, Pan, Bencina...). -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Chip"
+    android:elevation="2dp" />

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sombra arriba de las vistas 3D: el título se lee igual sobre un cielo claro o un mapa con nombres. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:angle="270"
+        android:startColor="#E603080D"
+        android:centerColor="#9903080D"
+        android:endColor="#0003080D" />
+</shape>

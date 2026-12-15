@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tiendas cerca de ti en 3D: el mapa ocupa toda la pantalla y lo demás flota encima. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg">
+
+    <com.jueves.asistente.CityView
+        android:id="@+id/city"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Arriba: volver, título, estado y los tipos de lugar. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/top_scrim"
+        android:orientation="vertical"
+        android:paddingBottom="22dp"
+        android:paddingTop="22dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="16dp"
+            android:paddingRight="16dp">
+
+            <ImageButton
+                android:id="@+id/btnBack"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/btn_round"
+                android:contentDescription="Volver"
+                android:src="@drawable/ic_back" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/placesTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/grotesk_medium"
+                    android:text="Cerca de ti"
+                    android:textColor="@color/text"
+                    android:textSize="20sp" />
+
+                <TextView
+                    android:id="@+id/placesState"
+                    style="@style/Hud"
+                    android:text="Buscando cerca de ti…" />
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/btnCompass"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/btn_round"
+                android:contentDescription="Girar el mapa con el teléfono"
+                android:src="@drawable/ic_compass" />
+        </LinearLayout>
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:clipToPadding="false"
+            android:paddingLeft="16dp"
+            android:paddingRight="8dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/needChips"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+    </LinearLayout>
+
+    <!-- Abajo: el lugar elegido y qué hacer con él. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:orientation="horizontal"
+            android:paddingLeft="16dp"
+            android:paddingRight="16dp"
+            android:paddingBottom="10dp">
+
+            <TextView
+                android:id="@+id/btnPark"
+                style="@style/Chip"
+                android:layout_height="40dp"
+                android:drawableLeft="@drawable/ic_park"
+                android:drawablePadding="6dp"
+                android:drawableTint="@color/accent2"
+                android:text="Estacioné aquí" />
+
+            <TextView
+                android:id="@+id/btnCar"
+                style="@style/Chip"
+                android:layout_height="40dp"
+                android:layout_marginRight="0dp"
+                android:drawableLeft="@drawable/ic_nav"
+                android:drawablePadding="6dp"
+                android:drawableTint="@color/accent2"
+                android:text="Ir a mi auto"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/sheet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:layout_marginRight="10dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/sheet"
+            android:elevation="12dp"
+            android:orientation="vertical"
+            android:paddingLeft="22dp"
+            android:paddingTop="18dp"
+            android:paddingRight="22dp"
+            android:paddingBottom="20dp">
+
+            <TextView
+                android:id="@+id/placeKind"
+                style="@style/Eyebrow"
+                android:text="" />
+
+            <TextView
+                android:id="@+id/placeName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:ellipsize="end"
+                android:fontFamily="@font/grotesk_medium"
+                android:maxLines="2"
+                android:text="Buscando…"
+                android:textColor="@color/text"
+                android:textSize="22sp" />
+
+            <TextView
+                android:id="@+id/placeInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:lineSpacingMultiplier="1.15"
+                android:text="Elige qué buscar arriba y toca un punto del mapa para ver cómo llegar."
+                android:textColor="@color/muted"
+                android:textSize="14sp" />
+
+            <LinearLayout
+                android:id="@+id/placeActions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <Button
+                    android:id="@+id/btnGo"
+                    style="@style/Action"
+                    android:layout_width="0dp"
+                    android:layout_marginTop="0dp"
+                    android:layout_weight="1"
+                    android:text="Cómo llegar" />
+
+                <Button
+                    android:id="@+id/btnGuide"
+                    style="@style/ActionGhost"
+                    android:layout_width="0dp"
+                    android:layout_marginLeft="8dp"
+                    android:layout_marginTop="0dp"
+                    android:layout_weight="1"
+                    android:text="Guíame" />
+
+                <Button
+                    android:id="@+id/btnCall"
+                    style="@style/ActionGhost"
+                    android:layout_width="0dp"
+                    android:layout_marginLeft="8dp"
+                    android:layout_marginTop="0dp"
+                    android:layout_weight="0.8"
+                    android:text="Llamar"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Datos © colaboradores de OpenStreetMap. Tu ubicación aproximada va en la búsqueda."
+                android:textColor="@color/muted"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

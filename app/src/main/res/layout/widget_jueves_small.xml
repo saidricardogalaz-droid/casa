@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget chico (1x1 o 2x1): solo el botón para hablarle, con la hora si cabe. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:gravity="center"
+    android:orientation="horizontal"
+    android:padding="8dp">
+
+    <TextClock
+        android:id="@+id/wClock"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="6dp"
+        android:layout_weight="1"
+        android:fontFamily="sans-serif-light"
+        android:format12Hour="h:mm"
+        android:format24Hour="H:mm"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textColor="#E6F4F7"
+        android:textSize="30sp" />
+
+    <ImageView
+        android:id="@+id/wTalk"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:background="@drawable/widget_talk"
+        android:contentDescription="Hablarle a Jueves"
+        android:padding="13dp"
+        android:src="@drawable/ic_mic_dark" />
+</LinearLayout>
