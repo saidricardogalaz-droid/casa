@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El brillo detrás de cada equipo de Mi casa: más fuerte si está prendido. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <gradient android:type="radial" android:gradientRadius="23dp"
+        android:startColor="#FFF2B35B" android:centerColor="#66F2B35B" android:endColor="#00F2B35B" />
+</shape>

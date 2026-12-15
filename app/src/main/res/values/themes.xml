@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Letra de toda la app: Space Grotesk. Los rótulos y la hora grande van en Orbitron (ancha y geométrica);
+         los datos chicos (horas, grados) en JetBrains Mono. -->
+    <style name="Theme.Jueves" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">@color/accent</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:colorControlActivated">@color/accent</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:textColorPrimary">@color/text</item>
+        <item name="android:textColorSecondary">@color/muted</item>
+        <item name="android:textColorHighlight">#5527DDEE</item>
+        <item name="android:fontFamily">@font/grotesk_regular</item>
+        <item name="android:windowAnimationStyle">@style/Slide</item>
+        <item name="android:alertDialogTheme">@style/JuevesDialog</item>
+        <item name="android:timePickerDialogTheme">@style/JuevesDialog</item>
+        <item name="android:datePickerDialogTheme">@style/JuevesDialog</item>
+    </style>
+
+    <!-- Los diálogos de Android que quedan (elegir la hora) con los colores de Jueves:
+         fondo oscuro redondeado, celeste para lo que se toca y botones en minúscula. -->
+    <style name="JuevesDialog" parent="android:Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialog_bg</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:colorPrimary">@color/accent</item>
+        <item name="android:colorControlActivated">@color/accent</item>
+        <item name="android:textColorPrimary">@color/text</item>
+        <item name="android:textColorSecondary">@color/muted</item>
+        <item name="android:fontFamily">@font/grotesk_regular</item>
+        <item name="android:backgroundDimAmount">0.62</item>
+        <item name="android:buttonBarButtonStyle">@style/JuevesDialogButton</item>
+        <item name="android:timePickerStyle">@style/JuevesTimePicker</item>
+    </style>
+
+    <style name="JuevesDialogButton" parent="android:Widget.Material.Button.Borderless.Colored">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:fontFamily">@font/grotesk_medium</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/accent</item>
+    </style>
+
+    <style name="JuevesTimePicker" parent="android:Widget.Material.TimePicker">
+        <item name="android:headerBackground">#0A1F29</item>
+        <item name="android:numbersBackgroundColor">#0A1F29</item>
+        <item name="android:numbersSelectorColor">@color/accent</item>
+        <item name="android:numbersTextColor">@color/text</item>
+    </style>
+
+    <!-- Cada pantalla entra creciendo desde abajo y la de atrás se aleja; al volver, al revés. -->
+    <style name="Slide" parent="android:Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/jv_open</item>
+        <item name="android:activityOpenExitAnimation">@anim/jv_open_back</item>
+        <item name="android:activityCloseEnterAnimation">@anim/jv_close_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/jv_close_exit</item>
+    </style>
+
+    <style name="Card">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">20dp</item>
+        <item name="android:background">@drawable/card</item>
+        <item name="android:elevation">0dp</item>
+    </style>
+
+    <style name="CardTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:fontFamily">@font/grotesk_medium</item>
+        <item name="android:letterSpacing">-0.01</item>
+        <item name="android:layout_marginBottom">6dp</item>
+    </style>
+
+    <!-- Rótulo chico sobre un título, en mono. -->
+    <style name="Eyebrow">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/accent</item>
+        <item name="android:textSize">10.5sp</item>
+        <item name="android:fontFamily">@font/orbitron_medium</item>
+        <item name="android:letterSpacing">0.2</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+
+    <style name="Note">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:lineSpacingMultiplier">1.25</item>
+    </style>
+
+    <style name="FieldLabel" parent="Note">
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">#B5C3CC</item>
+        <item name="android:fontFamily">@font/grotesk_medium</item>
+    </style>
+
+    <style name="Field">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:paddingLeft">14dp</item>
+        <item name="android:paddingRight">14dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="android:background">@drawable/field</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textColorHint">#667E96A3</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <style name="Action">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">50dp</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:background">@drawable/btn_action</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/grotesk_medium</item>
+        <item name="android:textColor">#021418</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="ActionGhost" parent="Action">
+        <item name="android:background">@drawable/btn_ghost</item>
+        <item name="android:textColor">@color/text</item>
+    </style>
+
+    <style name="Picker">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">50dp</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:background">@drawable/picker_bg</item>
+        <item name="android:popupBackground">@drawable/popup_bg</item>
+        <item name="android:popupElevation">12dp</item>
+        <item name="android:dropDownVerticalOffset">6dp</item>
+        <item name="android:paddingLeft">6dp</item>
+    </style>
+
+    <style name="Toggle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">18dp</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">@font/grotesk_medium</item>
+        <item name="android:thumb">@drawable/switch_thumb</item>
+        <item name="android:track">@drawable/switch_track</item>
+        <item name="android:switchMinWidth">48dp</item>
+        <item name="android:thumbTint">@null</item>
+        <item name="android:trackTint">@null</item>
+        <item name="android:switchPadding">14dp</item>
+    </style>
+
+    <style name="Tab">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/tab_bg</item>
+        <item name="android:drawablePadding">8dp</item>
+        <item name="android:drawableTint">@color/tab_text</item>
+        <item name="android:fontFamily">@font/grotesk_medium</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingLeft">14dp</item>
+        <item name="android:paddingRight">14dp</item>
+        <item name="android:textColor">@color/tab_text</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="Hud">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">@font/mono_regular</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0.06</item>
+        <item name="android:textColor">@color/muted</item>
+    </style>
+
+    <!-- Las tres fichas de Inicio (cerca de ti, estacioné, mi auto). -->
+    <style name="Tile">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/tile</item>
+        <item name="android:drawablePadding">10dp</item>
+        <item name="android:drawableTint">@color/accent</item>
+        <item name="android:fontFamily">@font/grotesk_medium</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">92dp</item>
+        <item name="android:paddingTop">14dp</item>
+        <item name="android:paddingBottom">14dp</item>
+        <item name="android:paddingLeft">6dp</item>
+        <item name="android:paddingRight">6dp</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">13.5sp</item>
+        <item name="android:lineSpacingMultiplier">1.1</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <!-- Fichas de categorías en el mapa. -->
+    <style name="Chip">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">36dp</item>
+        <item name="android:layout_marginRight">8dp</item>
+        <item name="android:background">@drawable/chip_select</item>
+        <item name="android:fontFamily">@font/grotesk_medium</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingLeft">14dp</item>
+        <item name="android:paddingRight">14dp</item>
+        <item name="android:textColor">@color/chip_text</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+    <!-- Ajustes: grupos de filas, como en las apps de ajustes. -->
+    <style name="SetBox">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/set_box</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:paddingLeft">18dp</item>
+        <item name="android:paddingRight">18dp</item>
+        <item name="android:paddingTop">6dp</item>
+        <item name="android:paddingBottom">16dp</item>
+    </style>
+
+    <style name="SetLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">22dp</item>
+        <item name="android:paddingLeft">6dp</item>
+        <item name="android:textColor">@color/accent</item>
+        <item name="android:textSize">10.5sp</item>
+        <item name="android:letterSpacing">0.2</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:fontFamily">@font/orbitron_medium</item>
+    </style>
+
+    <style name="SetToggle" parent="Toggle">
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:textSize">15.5sp</item>
+    </style>
+
+    <style name="SetNote" parent="Note">
+        <item name="android:textSize">13sp</item>
+        <item name="android:lineSpacingMultiplier">1.2</item>
+        <item name="android:layout_marginTop">0dp</item>
+        <item name="android:paddingBottom">10dp</item>
+    </style>
+
+    <style name="SetLine">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">1dp</item>
+        <item name="android:background">#0F3640</item>
+    </style>
+</resources>

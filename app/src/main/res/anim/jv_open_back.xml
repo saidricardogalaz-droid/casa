@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La pantalla de atrás se aleja un poco y se oscurece. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/decelerate_cubic"
+    android:shareInterpolator="true">
+    <alpha android:duration="340" android:fromAlpha="1" android:toAlpha="0.35" />
+    <scale android:duration="340" android:fromXScale="1" android:toXScale="0.95"
+        android:fromYScale="1" android:toYScale="0.95" android:pivotX="50%" android:pivotY="50%" />
+</set>

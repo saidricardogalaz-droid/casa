@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Paleta "observatorio": noche azul casi negra, texto claro y tibio,
+         azul hielo para lo que se toca y ámbar (el color del planeta) para lo importante. -->
+    <color name="bg">#02060B</color>
+    <color name="surface">#050F18</color>
+    <color name="surface2">#091823</color>
+    <color name="text">#E6F4F7</color>
+    <color name="muted">#7E96A3</color>
+    <color name="accent">#27DDEE</color>
+    <color name="accent2">#F2B35B</color>
+    <color name="ok">#3EE08F</color>
+    <color name="line">#0F3640</color>
+    <color name="danger">#FF5A66</color>
+</resources>

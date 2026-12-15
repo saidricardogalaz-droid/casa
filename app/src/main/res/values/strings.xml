@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Jueves</string>
+    <string name="accessibility_description">Deja que Jueves toque botones, escriba, deslice y mande mensajes de WhatsApp cuando se lo pidas con la voz. Jueves solo mira la pantalla en el momento de hacer lo que le pediste, no guarda nada y no manda lo que ve a ningún lado.</string>
+    <string name="sc_talk">Hablar</string>
+    <string name="sc_talk_long">Hablarle a Jueves</string>
+    <string name="sc_write">Escribir</string>
+    <string name="sc_write_long">Escribirle a Jueves</string>
+    <string name="sc_timer">Temporizador</string>
+    <string name="sc_lists">Notas y lista</string>
+    <string name="widget_desc">La hora, el día y un botón para hablarle a Jueves</string>
+    <string name="widget_big_desc">La hora, el día, tus notas o compras y botones para Jueves</string>
+    <string name="widget_mini_desc">Un botón para hablarle a Jueves</string>
+</resources>

@@ -1,0 +1,32 @@
+VOCES MEJORES DE JUEVES (sin internet)
+
+Jueves puede hablar con voces Piper que corren dentro del teléfono.
+Para eso usa estas piezas libres:
+
+- sherpa-onnx 2.0.3 (k2-fsa)
+  Licencia Apache 2.0. https://github.com/k2-fsa/sherpa-onnx
+  Va en app/libs/sherpa-onnx-2.0.3.jar y app/src/main/jniLibs/arm64-v8a/libsherpa-onnx-jni.so
+
+- ONNX Runtime (Microsoft)
+  Licencia MIT. https://github.com/microsoft/onnxruntime
+  Va en app/src/main/jniLibs/arm64-v8a/libonnxruntime.so
+
+- Apache Commons Compress 1.21
+  Licencia Apache 2.0. Desempaca las voces (.tar.bz2).
+
+- Kotlin standard library 1.9.24 (JetBrains)
+  Licencia Apache 2.0. La necesita sherpa-onnx.
+
+- eSpeak NG (datos de pronunciación que vienen dentro de cada voz)
+  Licencia GPL 3.0. https://github.com/espeak-ng/espeak-ng
+
+- Voces Piper (es_AR daniela, es_MX claude, es_MX ald, es_ES davefx, es_ES sharvard)
+  Proyecto Piper: https://github.com/rhasspy/piper
+  Se bajan desde las publicaciones de sherpa-onnx en GitHub:
+  https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models
+  Cada voz trae su archivo MODEL_CARD con el origen de sus datos y su licencia;
+  queda guardado junto a la voz en el teléfono.
+
+Qué sale del teléfono: solo el pedido del archivo de la voz a GitHub,
+una vez, cuando tú tocas «Bajar». Nada de lo que dices ni escribes.
+Después la voz funciona sin internet.

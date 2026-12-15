@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Atajos que salen al mantener apretado el ícono de Jueves. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="talk"
+        android:enabled="true"
+        android:icon="@drawable/sc_talk"
+        android:shortcutShortLabel="@string/sc_talk"
+        android:shortcutLongLabel="@string/sc_talk_long">
+        <intent
+            android:action="com.jueves.asistente.GO"
+            android:targetPackage="com.jueves.asistente"
+            android:targetClass="com.jueves.asistente.MainActivity">
+            <extra android:name="go" android:value="talk" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="write"
+        android:enabled="true"
+        android:icon="@drawable/sc_write"
+        android:shortcutShortLabel="@string/sc_write"
+        android:shortcutLongLabel="@string/sc_write_long">
+        <intent
+            android:action="com.jueves.asistente.GO"
+            android:targetPackage="com.jueves.asistente"
+            android:targetClass="com.jueves.asistente.MainActivity">
+            <extra android:name="go" android:value="write" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="timer"
+        android:enabled="true"
+        android:icon="@drawable/sc_timer"
+        android:shortcutShortLabel="@string/sc_timer"
+        android:shortcutLongLabel="@string/sc_timer">
+        <intent
+            android:action="com.jueves.asistente.GO"
+            android:targetPackage="com.jueves.asistente"
+            android:targetClass="com.jueves.asistente.MainActivity">
+            <extra android:name="go" android:value="timer" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="lists"
+        android:enabled="true"
+        android:icon="@drawable/sc_lists"
+        android:shortcutShortLabel="@string/sc_lists"
+        android:shortcutLongLabel="@string/sc_lists">
+        <intent
+            android:action="com.jueves.asistente.GO"
+            android:targetPackage="com.jueves.asistente"
+            android:targetClass="com.jueves.asistente.MainActivity">
+            <extra android:name="go" android:value="lists" />
+        </intent>
+    </shortcut>
+</shortcuts>

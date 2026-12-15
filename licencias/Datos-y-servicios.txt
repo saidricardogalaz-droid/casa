@@ -1,0 +1,15 @@
+Datos y servicios que usa Jueves (todos gratis, sin cuenta salvo Gemini y Tuya)
+
+- Natural Earth (naturalearthdata.com): contorno de los continentes del globo 3D. Dominio público.
+- Open-Meteo (open-meteo.com): pronóstico por hora, aire y radiación UV. Datos con licencia CC BY 4.0.
+  Solo recibe la ubicación redondeada (más o menos 1 km).
+- CelesTrak (celestrak.org): órbita de la Estación Espacial Internacional (datos públicos).
+- USGS (earthquake.usgs.gov): sismos. Datos públicos del gobierno de EE.UU.
+- OpenStreetMap (openstreetmap.org) por Overpass: tiendas y lugares cercanos. © colaboradores de OpenStreetMap, ODbL.
+- MyMemory (mymemory.translated.net): traducciones del traductor y de "¿cómo se dice…?".
+- Pollinations (pollinations.ai): imágenes que pides dibujar.
+- Wikipedia: respuestas y PDF/Word sin Gemini. Texto CC BY-SA.
+- Google Noticias (RSS) y er-api (monedas).
+- Gemini (Google), solo si pones tu clave gratis en Ajustes.
+- Las posiciones de estrellas y planetas, el día y la noche del globo, los avisos al llegar,
+  el nivel y Limpiar celular se calculan en el teléfono.
