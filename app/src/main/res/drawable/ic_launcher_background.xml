@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fondo del ícono: espacio azul casi negro, más claro detrás del planeta, con unas pocas estrellas. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M0,0 H108 V108 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:centerX="54" android:centerY="54" android:gradientRadius="80" android:type="radial">
+                <item android:color="#FF0E2230" android:offset="0" />
+                <item android:color="#FF061119" android:offset="0.55" />
+                <item android:color="#FF03070B" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FFDDF4FF" android:fillAlpha="0.55"
+        android:pathData="M30,31 m-0.45,0 a0.45,0.45 0 1,0 0.9,0 a0.45,0.45 0 1,0 -0.9,0 M79,27 m-0.35,0 a0.35,0.35 0 1,0 0.7,0 a0.35,0.35 0 1,0 -0.7,0 M76,80 m-0.4,0 a0.4,0.4 0 1,0 0.8,0 a0.4,0.4 0 1,0 -0.8,0 M27,74 m-0.3,0 a0.3,0.3 0 1,0 0.6,0 a0.3,0.3 0 1,0 -0.6,0 M64,24 m-0.25,0 a0.25,0.25 0 1,0 0.5,0 a0.25,0.25 0 1,0 -0.5,0 M38,84 m-0.25,0 a0.25,0.25 0 1,0 0.5,0 a0.25,0.25 0 1,0 -0.5,0" />
+</vector>

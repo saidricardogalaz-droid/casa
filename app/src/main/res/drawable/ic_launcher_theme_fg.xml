@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícono principal: el planeta con bandas y su anillo, azul oscuro sobre celeste. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:rotation="-7" android:pivotX="54" android:pivotY="54">
+        <!-- Anillo -->
+        <path android:fillColor="#00000000" android:strokeColor="#FF0B3B5C" android:strokeWidth="2.2"
+            android:pathData="M25.5,58 a28.5,10 0 1,0 57,0 a28.5,10 0 1,0 -57,0" />
+        <!-- Planeta con bandas huecas -->
+        <group>
+            <clip-path android:pathData="M54,54 m-20,0 a20,20 0 1,0 40,0 a20,20 0 1,0 -40,0" />
+            <path android:fillColor="#FF0B3B5C" android:fillType="evenOdd"
+                android:pathData="M30,30 H78 V78 H30 Z M30,43 H78 V45.5 H30 Z M30,51 H78 V54.5 H30 Z M30,61 H78 V63 H30 Z" />
+        </group>
+        <!-- Parte de adelante del anillo, separada del planeta -->
+        <path android:fillColor="#00000000" android:strokeColor="#FF0B3B5C" android:strokeWidth="2.2"
+            android:pathData="M25.5,58 a28.5,10 0 0,0 57,0" />
+    </group>
+    <path android:fillColor="#FF0B3B5C"
+        android:pathData="M80,70 m-2.2,0 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" />
+</vector>

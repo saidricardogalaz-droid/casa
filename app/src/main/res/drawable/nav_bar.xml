@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Barra de pestañas: una tarjeta oscura con borde celeste. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#F2050E15" />
+    <corners android:radius="20dp" />
+    <stroke android:width="1dp" android:color="#3327DDEE" />
+</shape>

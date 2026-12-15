@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El logo chico de Jueves arriba: el planeta de Jueves con su anillo inclinado y una luna dorada. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="40dp" android:height="40dp" android:viewportWidth="40" android:viewportHeight="40">
+    <path android:pathData="M20,0.5a19.5,19.5 0 1,0 0.01,0z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="20" android:centerY="20" android:gradientRadius="19.5">
+                <item android:offset="0.45" android:color="#5227DDEE" />
+                <item android:offset="1" android:color="#0027DDEE" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <group android:rotation="-22" android:pivotX="20" android:pivotY="20">
+        <path android:fillColor="#00000000" android:strokeColor="#6627DDEE" android:strokeWidth="1.4" android:pathData="M2.8,20a17.2,5.4 0 0,1 34.4,0" />
+    </group>
+    <path android:strokeColor="#FF27DDEE" android:strokeWidth="2.2" android:pathData="M20,9.4a10.6,10.6 0 1,0 0.01,0z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="16" android:centerY="15" android:gradientRadius="14">
+                <item android:offset="0" android:color="#FF0E2C3A" />
+                <item android:offset="1" android:color="#FF040C13" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#00000000" android:strokeColor="#D9B9F7FC" android:strokeWidth="1" android:strokeLineCap="round" android:pathData="M13.6,15.4a8,8 0 0,1 5,-4.6" />
+    <group android:rotation="-22" android:pivotX="20" android:pivotY="20">
+        <path android:fillColor="#00000000" android:strokeColor="#FF27DDEE" android:strokeWidth="1.8" android:strokeLineCap="round" android:pathData="M37.2,20a17.2,5.4 0 0,1 -34.4,0" />
+        <path android:fillColor="#FFF2B35B" android:pathData="M31.4,24.4m-1.6,0a1.6,1.6 0 1,0 3.2,0a1.6,1.6 0 1,0 -3.2,0" />
+    </group>
+</vector>

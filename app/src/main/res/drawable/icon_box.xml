@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Botón cuadrado de arriba (ajustes, ayuda): esquinas redondas y borde celeste. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true"><shape><solid android:color="#2627DDEE" /><corners android:radius="12dp" /><stroke android:width="1dp" android:color="@color/accent" /></shape></item>
+    <item><shape><solid android:color="#CC081620" /><corners android:radius="12dp" /><stroke android:width="1dp" android:color="#5527DDEE" /></shape></item>
+</selector>
