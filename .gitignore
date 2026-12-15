@@ -1,0 +1,7 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+# El modelo de voz pesa ~40 MB: se descarga al compilar, no se sube al repo.
+app/src/main/assets/model-es/
