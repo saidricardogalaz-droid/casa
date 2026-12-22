@@ -456,6 +456,9 @@ h1{font-weight:900;letter-spacing:-.025em}
 .step{border-radius:999px;background:var(--field)}
 .step button{border-radius:50%;transition:transform .45s var(--spring),background-color .15s}
 .step button:active{background:var(--line);transform:scale(.8)}
+.step button.q{width:auto;min-width:48px;padding:0 4px;border-radius:12px;color:inherit;font-size:19px;font-weight:900}
+.step button.q:active{transform:scale(.92)}
+.row.zero .step button.q{color:var(--out)}
 .q{font-size:19px;font-weight:900}
 .q.bump{animation:bump2 .45s var(--spring)}
 @keyframes bump2{30%{transform:scale(1.35)}}
@@ -563,7 +566,7 @@ input,select,textarea{border-radius:18px}
 .budget.over .bar i{background:var(--out)}
 .budget small{color:var(--soft);font-size:13.5px;font-weight:600}
 .budget.over small.st{color:var(--out);font-weight:800}
-.budget .bedit{justify-self:start;min-height:40px;color:var(--accent);font-weight:800;font-size:14.5px}
+.budget .bedit{justify-self:start;min-height:44px;color:var(--accent);font-weight:800;font-size:14.5px}
 
 /* Pantallas vacías */
 .empty{padding-top:48px}
@@ -596,7 +599,7 @@ input,select,textarea{border-radius:18px}
 .olshop select{min-height:44px;background-color:var(--surface);font-weight:700;color:var(--ink)}
 .olfoot .btn{min-height:44px;flex:none;background:var(--surface)}
 .olink .hint{margin-top:2px}
-.olink .addlink{min-height:36px}
+.olink .addlink{min-height:44px}
 .panel .find.pfind{display:flex!important;flex-direction:row;align-items:center;gap:8px;margin:0;background:var(--field);box-shadow:none}
 .panel .find.pfind:focus-within{box-shadow:0 0 0 2px var(--accent)}
 .panel .pfind input{flex:1;background:transparent!important;border:0!important;box-shadow:none!important;min-height:46px;padding:0!important}
@@ -994,7 +997,10 @@ const ICON={
 /* ---------- Datos (mismas claves y misma forma de siempre) ---------- */
 const OLDKEY="lista-casa-v1", INVKEY="lista-casa-inv-v1", CKEY="lista-casa-cats-v1", SUBKEY="lista-casa-subs-v1", HKEY="lista-casa-hist-v1", LKEY="lista-casa-log-v1", SKEY="lista-casa-prefs-v1", CARTKEY="lista-casa-cart-v1";
 const load=(k,d)=>{ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(e){ return d; } };
-const store=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+/* Si el celular no deja guardar (sin espacio), se avisa una vez: lo de esta sesión podría perderse al cerrar. */
+let storeWarned=false;
+const store=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){
+  if(!storeWarned&&typeof toast==="function"){ storeWarned=true; setTimeout(()=>ask("No se pudo guardar","El navegador no dejó guardar tus datos, quizás por falta de espacio. Haz un respaldo en Ajustes para no perder nada.","Entendido",()=>{}),0); } } };
 const norm=n=>String(n).trim().toLowerCase();
 const newId=()=>Date.now()+""+Math.random().toString(36).slice(2,6);
 
@@ -1006,8 +1012,13 @@ if(!Array.isArray(inv)){
   store(INVKEY,inv);
 }
 let cart=load(CARTKEY,[]); if(!Array.isArray(cart)) cart=[];
+/* Datos dañados o de versiones viejas: sin nombre no sirven, y una cantidad o precio que no es número pasa a 0. */
+const okNum=v=>Number.isFinite(+v)?+v:0;
+const tidyList=L=>L.filter(x=>x&&typeof x==="object"&&String(x.name||"").trim()).map(x=>{ x.name=String(x.name); x.qty=okNum(x.qty); if("price" in x) x.price=okNum(x.price); if(!x.id) x.id=newId(); return x; });
+inv=tidyList(inv); cart=tidyList(cart);
+const tidyLog=L=>L.filter(l=>l&&typeof l==="object"&&+l.at>0).map(l=>{ l.at=+l.at; l.name=String(l.name||"Sin nombre"); l.price=okNum(l.price); l.qty=okNum(l.qty)||1; return l; });
 let hist=load(HKEY,{}); if(!hist||typeof hist!=="object") hist={};
-let log=load(LKEY,[]); if(!Array.isArray(log)) log=[];
+let log=load(LKEY,[]); log=tidyLog(Array.isArray(log)?log:[]);
 let SUBS=load(SUBKEY,{}); if(!SUBS||typeof SUBS!=="object"||Array.isArray(SUBS)) SUBS={};
 const STKEY="lista-casa-stores-v1";   /* clave nueva: no cambia ninguna de las anteriores */
 let STORES=load(STKEY,[]); if(!Array.isArray(STORES)) STORES=[];
@@ -1193,7 +1204,11 @@ const inClaude=!!(window.claude&&typeof window.claude.use==="function");
 if(inClaude){ window.claude.use("downloads").then(d=>{ downloadsApi=d; if(bkMode==="save") $("bkalt").hidden=!d; }).catch(()=>{}); }
 const stamp=()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
 function backupText(){ return JSON.stringify({app:"lista-casa",version:1,fecha:new Date().toISOString(),inv,cats:CATS,subs:SUBS,stores:STORES,prices:NOTED,alias:ALIAS,cart,log,hist,prefs}); }
-function bkInfo(){ $("bkinfo").textContent=prefs.lastBackup?"Último respaldo: "+new Date(prefs.lastBackup).toLocaleDateString("es",{day:"numeric",month:"long",year:"numeric"}):"Todavía no has hecho un respaldo."; }
+function bkInfo(){
+  const d=prefs.lastBackup?Math.floor((Date.now()-prefs.lastBackup)/864e5):-1, old=d<0||d>=30, has=inv.length+log.length>0;
+  $("bkinfo").textContent=(d<0?"Todavía no has hecho un respaldo.":"Último respaldo: "+new Date(prefs.lastBackup).toLocaleDateString("es",{day:"numeric",month:"long",year:"numeric"})+(d===0?" (hoy).":d===1?" (ayer).":` (hace ${d} días).`))
+    +(old&&has?` Te conviene hacer uno${d<0?"":" nuevo"}: si pierdes el celular o se borra el navegador, con el respaldo recuperas todo.`:"");
+}
 let bkMode="";
 function openBk(mode){
   bkMode=mode;
@@ -1247,15 +1262,15 @@ $("bkyes").onclick=async()=>{
   if(!d||d.app!=="lista-casa"||!Array.isArray(d.inv)){ $("bkx").textContent="Ese texto no es un respaldo válido. Revisa que lo hayas pegado completo."; return; }
   ask("¿Restaurar este respaldo?","Lo que tienes ahora se reemplazará por lo del respaldo.","Restaurar",okd=>{
     if(!okd) return;
-    inv=d.inv; CATS=Array.isArray(d.cats)?d.cats:CATS; SUBS=d.subs&&typeof d.subs==="object"&&!Array.isArray(d.subs)?d.subs:{}; STORES=Array.isArray(d.stores)?d.stores:[]; cart=Array.isArray(d.cart)?d.cart:[];
-    log=Array.isArray(d.log)?d.log:[]; hist=d.hist&&typeof d.hist==="object"?d.hist:{};
+    inv=tidyList(d.inv); CATS=Array.isArray(d.cats)?d.cats:CATS; SUBS=d.subs&&typeof d.subs==="object"&&!Array.isArray(d.subs)?d.subs:{}; STORES=Array.isArray(d.stores)?d.stores:[]; cart=tidyList(Array.isArray(d.cart)?d.cart:[]);
+    log=tidyLog(Array.isArray(d.log)?d.log:[]); hist=d.hist&&typeof d.hist==="object"?d.hist:{};
     NOTED=d.prices&&typeof d.prices==="object"&&!Array.isArray(d.prices)?d.prices:{};   /* los respaldos antiguos no traen precios anotados */
     ALIAS=d.alias&&typeof d.alias==="object"&&!Array.isArray(d.alias)?d.alias:{}; saveAlias();
     if(d.prefs&&typeof d.prefs==="object"){ const keepTheme=prefs.theme; prefs=Object.assign(prefs,d.prefs); prefs.theme=d.prefs.theme||keepTheme; }
     if(!["casa","compra","gastos"].includes(prefs.tab)) prefs.tab="casa";
     if(!["manual","name","qasc"].includes(prefs.sort)) prefs.sort="manual";
     saveInv(); saveCats(); saveSubs(); saveStores(); saveNoted(); saveCart(); saveLog(); saveHist(); savePrefs();
-    filter="Todas"; filterSub=""; fillCats(); applyTheme(); renderCatList(); bkInfo();
+    filter="Todas"; filterSub=""; fillCats(); applyTheme(); renderCatList(); renderStoreList(); renderAliases(); clInfo(); bkInfo();
     hideSheet("bk"); showTab(); render(); toast("Respaldo restaurado");
   });
 };
@@ -1602,7 +1617,8 @@ function sorted(g){
   if(prefs.sort==="qasc") g.sort((a,b)=>a.qty-b.qty);
   return g;
 }
-const stepper=(dn,up,id,q,what)=>`<div class="step"><button type="button" ${dn}="${id}" aria-label="Restar ${esc(what)}">${ICON.minus}</button><span class="q num">${q}</span><button type="button" ${up}="${id}" aria-label="Sumar ${esc(what)}">${ICON.plus}</button></div>`;
+/* El número del medio también se toca: así se escribe la cantidad exacta (por ejemplo 12 o 1,5 kg) sin tocar + muchas veces. */
+const stepper=(dn,up,id,q,what)=>`<div class="step"><button type="button" ${dn}="${id}" aria-label="Restar ${esc(what)}">${ICON.minus}</button><button type="button" class="q num" data-q${dn==="data-im"?"i":"c"}="${id}" aria-label="Cantidad de ${esc(what)}: ${esc(q)}. Toca para escribirla">${q}</button><button type="button" ${up}="${id}" aria-label="Sumar ${esc(what)}">${ICON.plus}</button></div>`;
 function renderInv(){
   const cats=allCats();
   if(filter!=="Todas"&&!cats.includes(filter)) filter="Todas";
@@ -1643,7 +1659,7 @@ function patchInv(i){
   const li=document.querySelector(`#inv li[data-id="${i.id}"]`); if(!li){ renderInv(); return; }
   const was=li.classList.contains("zero");
   li.classList.toggle("zero",i.qty<=0); li.classList.toggle("low",isLow(i));
-  const q=li.querySelector(".q"); q.textContent=fmtQ(i); bumpEl(q);
+  const q=li.querySelector(".q"); q.textContent=fmtQ(i); q.setAttribute("aria-label",`Cantidad de ${i.name}: ${fmtQ(i)}. Toca para escribirla`); bumpEl(q);
   const tag=li.querySelector(".outt"), lt=li.querySelector(".lowt");
   if(tag){ const sh=i.qty<=0; if(sh&&tag.hidden) popEl(tag); tag.hidden=!sh; }
   if(lt){ const sh=isLow(i); if(sh&&lt.hidden) popEl(lt); lt.hidden=!sh; }
@@ -1718,7 +1734,7 @@ function renderCart(){
   $("pwrap").hidden=!itemMode;
   syncNext();
   const seen=new Set();
-  $("invnames").innerHTML=inv.filter(i=>{ const k=norm(i.name); if(seen.has(k)) return false; seen.add(k); return true; }).map(i=>`<option value="${esc(i.name)}">`).join("");
+  $("invnames").innerHTML=knownNames().filter(n=>{ const k=norm(n); if(seen.has(k)) return false; seen.add(k); return true; }).map(n=>`<option value="${esc(n)}">`).join("");
   /* Lo que se acabó: un toque y va a la compra. */
   const outs=inv.filter(i=>i.qty<=0), lows=inv.filter(isLow);
   $("fromlist").hidden=prefs.tab!=="compra"||!(outs.length+lows.length);
@@ -1757,7 +1773,7 @@ function cartRow(c){
 }
 function patchCart(c){
   const li=document.querySelector(`#cart li[data-cid="${c.id}"]`); if(!li){ renderCart(); return; }
-  const q=li.querySelector(".q"); q.textContent=fmtQ(c); bumpEl(q);
+  const q=li.querySelector(".q"); q.textContent=fmtQ(c); q.setAttribute("aria-label",`Cantidad de ${c.name}: ${fmtQ(c)}. Toca para escribirla`); bumpEl(q);
   const b=cartBits(c), m=li.querySelector(".money"), mt=li.querySelector(".meta>span");
   if(m) m.outerHTML=b.money; if(mt) mt.innerHTML=b.meta;
   li.querySelectorAll(".rowhint").forEach(x=>x.remove()); if(b.hints) li.insertAdjacentHTML("beforeend",b.hints);
@@ -3119,7 +3135,8 @@ function renderTrend(){
   const p=prefs.period, now=new Date(), st=periodStart(p), sum=(a,b)=>log.reduce((t,l)=>l.at>=a&&l.at<b&&l.price>0?t+l.price:t,0);
   /* periodo anterior */
   let pa=0,pb=st;
-  if(p==="day") pa=st-864e5; else if(p==="week") pa=st-7*864e5;
+  const s0=new Date(st), dd=n=>new Date(s0.getFullYear(),s0.getMonth(),s0.getDate()+n).getTime();   /* por días de calendario: el cambio de hora no corre los días */
+  if(p==="day") pa=dd(-1); else if(p==="week") pa=dd(-7);
   else if(p==="month"){ const d=new Date(st); pa=new Date(d.getFullYear(),d.getMonth()-1,1).getTime(); }
   else if(p==="year"){ const d=new Date(st); pa=new Date(d.getFullYear()-1,0,1).getTime(); }
   const pv=p!=="all"?sum(pa,pb):0;
@@ -3127,7 +3144,7 @@ function renderTrend(){
   /* columnas */
   const cols=[], D=(y,m,d)=>new Date(y,m,d).getTime(), Y=now.getFullYear(), M=now.getMonth();
   const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
-  if(p==="week"){ ["L","M","M","J","V","S","D"].forEach((n,i)=>{ const a=st+i*864e5; cols.push({n,a,b:a+864e5}); }); }
+  if(p==="week"){ ["L","M","M","J","V","S","D"].forEach((n,i)=>cols.push({n,a:dd(i),b:dd(i+1)})); }
   else if(p==="month"){ const nd=new Date(Y,M+1,0).getDate(); for(let i=1;i<=nd;i++) cols.push({n:i===1||i%5===0?String(i):"",a:D(Y,M,i),b:D(Y,M,i+1)}); }
   else if(p==="year"){ for(let i=0;i<12;i++) cols.push({n:MES[i],a:D(Y,i,1),b:D(Y,i+1,1)}); }
   else if(p==="all"){ for(let i=11;i>=0;i--) cols.push({n:MES[(M-i+120)%12],a:D(Y,M-i,1),b:D(Y,M-i+1,1)}); }
@@ -3152,6 +3169,15 @@ document.addEventListener("click",e=>{
   const dh=e.target.closest("[data-day]");
   if(dh){ const card=dh.parentElement, k=dh.dataset.day, open=!card.classList.contains("open");
     card.classList.toggle("open",open); dh.setAttribute("aria-expanded",open); open?openDays.add(k):openDays.delete(k); return; }
+  const qb=e.target.closest("[data-qi],[data-qc]");
+  if(qb){ const cartK=!!qb.dataset.qc, it=cartK?cart.find(x=>x.id===qb.dataset.qc):inv.find(x=>x.id===qb.dataset.qi); if(!it) return;
+    const u=un(it), unitW=u==="kg"?" (en kilos)":u==="l"?" (en litros)":"";
+    ask(`¿Cuánto${cartK?" llevas":" hay"} de ${it.name}?`,"Escribe la cantidad"+unitW+".","Guardar",(okd,v)=>{
+      if(!okd) return; const n=r3(parseNum(v)); if(isNaN(n)||n<0) return toast("Esa cantidad no se entiende");
+      if(cartK){ if(n===0){ ask(`¿Quitar "${it.name}" de la compra?`,"","Quitar",ok2=>{ if(!ok2) return; cart=cart.filter(x=>x!==it); saveCart(); render(); }); return; }
+        it.qty=n; saveCart(); patchCart(it); renderHead(); renderHome(); }
+      else { it.qty=n; saveInv(); patchInv(it); renderCart(); renderHead(); }
+    },{type:"number",value:plain(it.qty),placeholder:"Ej: 3"}); return; }
   const t=e.target.closest("[data-im],[data-ip],[data-c],[data-sc],[data-p],[data-ia],[data-hk],[data-cm],[data-cp],[data-ld],#finish,#cclear,#cshare");
   if(!t){
     const ed=e.target.closest("li[data-id] .txt,li[data-cid] .txt");
@@ -3183,7 +3209,8 @@ document.addEventListener("click",e=>{
     const done=total=>{ finishCart(total); openDays.add(dayKey(new Date())); prefs.tab="gastos"; prefs.period="day"; savePrefs(); showTab(); render(); $("v-gastos").scrollTop=0; toast("¡Compra guardada! 🎉"); celebrate(); };
     const shop=curStore();
     if(prefs.priceMode==="total") ask(shop?`¿Cuánto fue el total en ${shop}?`:"¿Cuánto fue el total?","Es opcional, puedes dejarlo vacío. Todo se sumará a lo que hay en casa.","Terminar",(okd,v)=>{ if(okd) done(Math.max(0,parseNum(v,true)||0)); },{type:"number",placeholder:"Total pagado"});
-    else ask(shop?`¿Terminar la compra en ${shop}?`:"¿Terminar la compra?","El total se guarda en tus gastos y todo se suma a lo que hay en casa.","Terminar",okd=>{ if(okd) done(0); });
+    else { const np=cart.filter(c=>!(unitP(c)>0)).length;
+      ask(shop?`¿Terminar la compra en ${shop}?`:"¿Terminar la compra?","El total se guarda en tus gastos y todo se suma a lo que hay en casa."+(np?` ${np===1?"1 producto no tiene precio, así que no suma":np+" productos no tienen precio, así que no suman"} al gasto.`:""),"Terminar",okd=>{ if(okd) done(0); }); }
     return;
   }
   else if(t.id==="cshare"){ shareList(); return; }
@@ -3255,7 +3282,7 @@ function closeEdit(){ hideSheet("sheet"); editId=null; }
 function saveEdit(){
   const list=editKind==="cart"?cart:inv;
   const it=list.find(i=>i.id===editId); if(!it) return closeEdit();
-  const before=editKind==="cart"?JSON.stringify([it.name,it.price,un(it),tcopy(it)]):"";
+  const before=editKind==="cart"?JSON.stringify([it.name,it.price,un(it),tcopy(it)]):"", oldName=it.name;
   const n=$("ename").value.trim(); if(n) it.name=n;
   it.cat=$("ecat").value; if(subOn()) it.sub=$("esub").value==="__new"?"":$("esub").value;
   const q=readQ($("eqty")); it.unit=$("eunit").value;
@@ -3266,8 +3293,23 @@ function saveEdit(){
     /* Si cambiaste el precio o los precios por cantidad estando en un súper, quedan guardados en ese súper. */
     const shop=curStore();
     if(prefs.priceMode==="item"&&shop&&it.price>0&&JSON.stringify([it.name,it.price,un(it),tcopy(it)])!==before&&notePrice(it.name,shop,it.price,un(it),tcopy(it))){ closeEdit(); render(); toast("Precio guardado en "+shop); return; } }
-  else { it.qty=Math.max(0,isNaN(q)?it.qty:q); saveInv(); }
+  else { it.qty=Math.max(0,isNaN(q)?it.qty:q);
+    /* Si ya tenías otro con ese nombre en la misma categoría, se juntan en uno solo. */
+    const dup=inv.find(x=>x!==it&&norm(x.name)===norm(it.name)&&x.cat===it.cat&&(x.sub||"")===(it.sub||""));
+    if(dup){ dup.qty=r3(Math.max(0,dup.qty)+it.qty); inv=inv.filter(x=>x!==it); }
+    if(norm(oldName)!==norm(it.name)&&!inv.some(x=>norm(x.name)===norm(oldName))) renameProduct(oldName,dup?dup.name:it.name);
+    saveInv();
+    if(dup){ closeEdit(); render(); toast("Se juntó con "+dup.name+", que ya tenías"); return; } }
   closeEdit(); render();
+}
+/* Al cambiarle el nombre a algo de la casa, lo que la app recordaba de él sigue con el nombre nuevo:
+   precios por súper, lo de siempre, los gastos y las etiquetas asociadas. */
+function renameProduct(oldN,newN){
+  const a=norm(oldN), b=norm(newN); if(!a||!b||a===b) return;
+  if(NOTED[a]){ const m=NOTED[b]||(NOTED[b]={}); Object.entries(NOTED[a]).forEach(([sh,e])=>{ if(!m[sh]||(e&&(e.at||0)>(m[sh].at||0))) m[sh]=e; }); delete NOTED[a]; saveNoted(); }
+  if(hist[a]){ const h=hist[a], o=hist[b]; hist[b]=o?Object.assign({},h,o,{name:newN,count:(o.count||0)+(h.count||0)}):Object.assign(h,{name:newN}); delete hist[a]; saveHist(); }
+  log.forEach(l=>{ if(norm(l.name)===a) l.name=newN; }); saveLog();
+  let ch=false; Object.values(ALIAS).forEach(m=>Object.values(m||{}).forEach(x=>{ if(x&&norm(x.to)===a){ x.to=newN; ch=true; } })); if(ch){ saveAlias(); renderAliases(); }
 }
 $("esave").onclick=saveEdit;
 $("ecancel").onclick=closeEdit;
@@ -3320,6 +3362,19 @@ function endDrag(){
 document.addEventListener("pointerup",endDrag);
 document.addEventListener("pointercancel",endDrag);
 
+/* Pide al navegador que guarde los datos de forma permanente: así Android no los borra cuando le falta espacio. */
+if(navigator.storage&&navigator.storage.persist&&navigator.storage.persisted){ navigator.storage.persisted().then(p=>{ if(!p) return navigator.storage.persist(); }).catch(()=>{}); }
+/* Si la app está abierta en dos lugares (la app instalada y una pestaña), lo que cambias en uno aparece en el otro. */
+window.addEventListener("storage",e=>{
+  if(!e.key||!/^lista-casa-/.test(e.key)||/claude|gemini/.test(e.key)) return;
+  const ar=v=>Array.isArray(v)?v:[], ob=v=>v&&typeof v==="object"&&!Array.isArray(v)?v:{};
+  inv=tidyList(ar(load(INVKEY,[]))); cart=tidyList(ar(load(CARTKEY,[]))); log=tidyLog(ar(load(LKEY,[])));
+  hist=ob(load(HKEY,{})); SUBS=ob(load(SUBKEY,{})); NOTED=ob(load(PKEY,{})); ALIAS=ob(load(ALKEY,{})); _book=null;
+  const c=load(CKEY,[]); if(Array.isArray(c)) CATS=c; const st=load(STKEY,[]); if(Array.isArray(st)) STORES=st;
+  const keepTab=prefs.tab; prefs=Object.assign(prefs,ob(load(SKEY,{}))); prefs.tab=keepTab;
+  fillCats(); applyTheme(); render();
+  if(!$("settings").hidden){ renderCatList(); renderStoreList(); renderAliases(); bkInfo(); }
+});
 showTab();
 render();
 if("serviceWorker" in navigator&&location.protocol==="https:"){ window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{})); }
